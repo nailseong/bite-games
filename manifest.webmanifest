@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "한입 게임",
+  "short_name": "한입 게임",
+  "description": "몇 초짜리 미니게임 26개",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffcf3f",
+  "theme_color": "#ffcf3f",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
