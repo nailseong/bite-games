@@ -49,11 +49,12 @@ class BiteApplicationTests {
     @Test
     void 기록이_서른_개가_되면_상위_퍼센트를_준다() throws Exception {
         for (int i = 1; i <= 29; i++) {
-            assertThat(post("1.1.1.1", "/api/plays", play("half", i)).body()).contains("\"top\":null");
+            assertThat(post("1.1.1.1", "/api/plays", play("half", i)).body())
+                    .contains("\"place\":1,").contains("\"top\":null");
         }
         HttpResponse<String> best = post("1.1.1.1", "/api/plays", play("half", 90));
         assertThat(best.statusCode()).isEqualTo(200);
-        assertThat(best.body()).contains("\"n\":30").contains("\"top\":4");
+        assertThat(best.body()).contains("\"n\":30").contains("\"place\":1,").contains("\"top\":4");
         assertThat(best.headers().firstValue("Access-Control-Allow-Origin")).contains(ORIGIN);
         assertThat(post("1.1.1.1", "/api/plays", play("half", 0)).body()).contains("\"top\":100");
     }

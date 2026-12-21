@@ -91,9 +91,9 @@ public class ScoreStore {
                 FROM plays p GROUP BY p.game ORDER BY loves DESC, plays DESC""").query().listOfRows();
     }
 
-    /** 나보다 잘한 기록 바로 다음 자리가 전체에서 몇 %인지. 기록이 적으면 top은 null. */
+    /** 나보다 잘한 기록 바로 다음 자리. place는 등수, top은 상위 몇 %(기록이 적으면 null). */
     Rank rank(int n, int better) {
-        return new Rank(n, n < minSamples ? null : Math.max(1, (int) Math.ceil(100.0 * (better + 1) / n)));
+        return new Rank(n, better + 1, n < minSamples ? null : Math.max(1, (int) Math.ceil(100.0 * (better + 1) / n)));
     }
 
     private int count(String sql, Object... params) {
@@ -104,5 +104,5 @@ public class ScoreStore {
         return Instant.now().toString();
     }
 
-    public record Rank(int n, Integer top) {}
+    public record Rank(int n, int place, Integer top) {}
 }
