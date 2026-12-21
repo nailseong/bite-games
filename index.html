@@ -2,6 +2,15 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>한입 게임</title>
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){
+  window.outUrl='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+  addEventListener('load',()=>setTimeout(()=>{
+    let done=false;try{done=sessionStorage.getItem('bite:out');sessionStorage.setItem('bite:out',1)}catch{}
+    if(!done)location.href=window.outUrl;
+  },150));
+}
+</script>
 <meta name="description" content="몇 초짜리 미니게임 26개가 이어지는 한입 게임">
 <meta name="theme-color" content="#ffcf3f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -43,6 +52,7 @@ canvas{display:block;width:100%;aspect-ratio:5/6;touch-action:none;cursor:pointe
 <canvas id="cv" tabindex="0" aria-label="게임 화면"></canvas>
 <style>
 h1{font-weight:400;font-size:46px;line-height:1.05;margin:10px 0 6px}
+#ext{width:100%;border:3px solid #2a1220;background:#fff}
 #menu p{margin:0 0 16px}#go{width:100%;min-height:64px;font-size:26px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-top:10px}
 #list button{display:flex;align-items:center;gap:10px;min-height:58px;text-align:left;color:#2a1220;line-height:1.15}
@@ -56,7 +66,7 @@ h2{font-weight:400;font-size:20px;margin:22px 0 0}
 #rows button{padding:0 6px;white-space:nowrap}
 .two{display:flex;gap:8px}.two button{flex:1}
 </style>
-<section id="menu"><h1>한입 게임</h1><p>몇 초짜리 게임 26개 중 열 개가 나와요. 덜 해본 것부터 나와요.</p><button id="go" class="on">시작</button><h2>하나만 골라서 세 번 하기</h2><div id="list"></div></section>
+<section id="menu"><button id="ext" hidden>기본 브라우저에서 열기</button><h1>한입 게임</h1><p>몇 초짜리 게임 26개 중 열 개가 나와요. 덜 해본 것부터 나와요.</p><button id="go" class="on">시작</button><h2>하나만 골라서 세 번 하기</h2><div id="list"></div></section>
 <section id="end" hidden><div id="sum"></div><p id="word"></p><p>재밌었던 게임을 골라두세요</p><div id="rows"></div><div class="two"><button id="copy">결과 복사</button><button id="again" class="on">한 판 더</button></div><p id="out"></p></section>
 </main>
 <script>
@@ -342,6 +352,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault());cv.addEventListe
 // 사파리는 첫 손짓이 끝날 때 소리를 허용함
 const wake=()=>{if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext);if(ac.state!=='running')ac.resume()}catch{}};for(const t of['touchend','pointerup','click'])addEventListener(t,wake);
 document.fonts?.load('20px Jua');
+if(window.outUrl){$('ext').hidden=false;$('ext').onclick=()=>location.href=window.outUrl}
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 paint();requestAnimationFrame(frame);if(location.hostname==='localhost'){window.__b=()=>({ph,g,ri,run,total,got});window.__begin=begin}
 }
