@@ -393,7 +393,7 @@ function demoDraw(a,b,z,dt){const{d,H}=dm;x.save();x.translate(a,b);x.scale(z,z)
  box(12,16,84,42,21,INK);txt('예시',54,38,25,'#fff',0);x.restore();x.beginPath();x.roundRect(0,0,W,H0,30);x.lineWidth=9;x.strokeStyle=INK;x.stroke();x.restore()}
 
 // ───────── 점수 서버: 주소가 비었거나 서버가 꺼져 있으면 순위만 안 보이고 게임은 그대로 됨
-const API='',VER=1;// 점수 계산 방식을 바꾸면 VER를 올림
+const API='https://macmini.taildd26e9.ts.net/api',VER=1;// 점수 계산 방식을 바꾸면 VER를 올림
 let me='';try{me=localStorage.getItem('bite:me')||''}catch{}
 if(API&&!me){me=crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));put('me',me)}
 const send=async(path,body)=>{if(!API)return null;const c=new AbortController,t=setTimeout(()=>c.abort(),5000);try{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,...body}),signal:c.signal});return r.ok&&r.status!==204?await r.json():null}catch{return null}finally{clearTimeout(t)}};
