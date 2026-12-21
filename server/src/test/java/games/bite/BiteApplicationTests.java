@@ -69,10 +69,12 @@ class BiteApplicationTests {
 
     @Test
     void 너무_자주_보내면_막는다() throws Exception {
-        for (int i = 0; i < 60; i++) {
-            post("3.3.3.3", "/api/shares", "{}");
+        // 도중에 분이 바뀌면 횟수가 초기화되므로 두 배까지 보내 본다
+        boolean blocked = false;
+        for (int i = 0; i < 125 && !blocked; i++) {
+            blocked = post("3.3.3.3", "/api/shares", "{}").statusCode() == 429;
         }
-        assertThat(post("3.3.3.3", "/api/shares", "{}").statusCode()).isEqualTo(429);
+        assertThat(blocked).isTrue();
         assertThat(post("4.4.4.4", "/api/shares", "{}").statusCode()).isEqualTo(400);
     }
 
