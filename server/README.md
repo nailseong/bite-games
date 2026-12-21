@@ -9,7 +9,7 @@ git clone https://github.com/nailseong/bite-games ~/bite-games
 ~/bite-games/server/install-mac.sh
 ```
 
-Java 17 이상과 [Tailscale](https://tailscale.com)이 필요합니다. 로그인하면 자동으로 켜지고, 꺼지면 다시 켜집니다.
+Java 17~24와 [Tailscale](https://tailscale.com)이 필요합니다. 로그인하면 자동으로 켜지고, 꺼지면 다시 켜집니다.
 
 - 현황: `http://localhost:8787/admin` (이 컴퓨터에서만 열림)
 - 기록과 로그: `~/Library/Application Support/bite-server/`

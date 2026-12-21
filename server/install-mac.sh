@@ -11,8 +11,13 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 VERSION="$(git ls-files -s src build.gradle settings.gradle gradle gradlew install-mac.sh | shasum | cut -d' ' -f1)"
 if [ "${1:-}" = --version ]; then echo "$VERSION"; exit 0; fi
 
-if ! JAVA_HOME="$(/usr/libexec/java_home -v 17+ 2>/dev/null)"; then
-  echo "Java 17 이상이 필요합니다. 설치 후 다시 실행하세요: brew install --cask temurin"
+# 빌드 도구(Gradle 8.14)가 Java 25부터는 실행되지 않아 24 이하에서 고른다
+JAVA_HOME=
+for v in 21 17 24 23 22 20 19 18; do
+  JAVA_HOME="$(/usr/libexec/java_home -F -v "$v" 2>/dev/null)" && break
+done
+if [ -z "$JAVA_HOME" ]; then
+  echo "Java 17~24가 필요합니다. 설치 후 다시 실행하세요: brew install --cask temurin@21"
   exit 1
 fi
 export JAVA_HOME
