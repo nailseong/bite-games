@@ -1,0 +1,42 @@
+name: mac
+# 맥 설치와 자동 갱신 시험. 맥은 배정이 느려서 스크립트가 바뀔 때만 돌린다
+on:
+  push:
+    branches: [server]
+    paths: ['server/*.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: 17}
+      - name: 설치
+        run: server/install-mac.sh
+      - name: 자동 갱신이 새 서버를 설치하는지
+        run: |
+          D="$HOME/Library/Application Support/bite-server"
+          sleep 5; echo old > "$D/deployed"
+          launchctl kickstart "gui/$(id -u)/games.bite.update"
+          for i in $(seq 90); do grep -q ' 끝$' "$D/update.log" && break; sleep 1; done
+          cat "$D/update.log"
+          test "$(cat "$D/deployed")" = "$(server/install-mac.sh --version)"
+          test -f "$D/bite.backup.db"
+          curl -sf http://127.0.0.1:8787/api/health
+      - name: 켜지지 않는 버전이면 되돌리는지
+        run: |
+          D="$HOME/Library/Application Support/bite-server"
+          echo 'bite.min-samples=broken' >> server/src/main/resources/application.properties
+          git -c user.name=ci -c user.email=ci@example.com commit -qam broken
+          launchctl kickstart "gui/$(id -u)/games.bite.update"
+          for i in $(seq 120); do grep -q '실패' "$D/update.log" && break; sleep 1; done
+          cat "$D/update.log"
+          grep -q '이전 버전으로 되돌려 켰습니다' "$D/update.log"
+          curl -sf http://127.0.0.1:8787/api/health
+          before=$(wc -l < "$D/update.log"); launchctl kickstart "gui/$(id -u)/games.bite.update"; sleep 8
+          test "$before" = "$(wc -l < "$D/update.log")"

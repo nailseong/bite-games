@@ -1,7 +1,8 @@
 name: server
 on:
   push:
-    paths: ['server/**', '.github/workflows/server.yml']
+    branches: [server] # main에는 여기서 통과한 것만 올리므로 다시 돌리지 않는다
+    paths: ['server/**', '!server/*.sh', '!server/*.md', '.github/workflows/server.yml']
 permissions:
   contents: read
 jobs:
@@ -19,35 +20,3 @@ jobs:
           java -jar build/libs/bite-server.jar --bite.db=/tmp/bite.db > /tmp/log.txt 2>&1 &
           for i in $(seq 30); do curl -sf localhost:8787/api/health && exit 0; sleep 1; done
           cat /tmp/log.txt; exit 1
-  mac:
-    runs-on: macos-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-        with: {fetch-depth: 0}
-      - uses: actions/setup-java@v5
-        with: {distribution: temurin, java-version: 17}
-      - name: 설치
-        run: server/install-mac.sh
-      - name: 자동 갱신이 새 서버를 설치하는지
-        run: |
-          D="$HOME/Library/Application Support/bite-server"
-          sleep 5; echo old > "$D/deployed"
-          launchctl kickstart "gui/$(id -u)/games.bite.update"
-          for i in $(seq 90); do grep -q ' 끝$' "$D/update.log" && break; sleep 1; done
-          cat "$D/update.log"
-          test "$(cat "$D/deployed")" = "$(server/install-mac.sh --version)"
-          test -f "$D/bite.backup.db"
-          curl -sf http://127.0.0.1:8787/api/health
-      - name: 켜지지 않는 버전이면 되돌리는지
-        run: |
-          D="$HOME/Library/Application Support/bite-server"
-          echo 'bite.min-samples=broken' >> server/src/main/resources/application.properties
-          git -c user.name=ci -c user.email=ci@example.com commit -qam broken
-          launchctl kickstart "gui/$(id -u)/games.bite.update"
-          for i in $(seq 120); do grep -q '실패' "$D/update.log" && break; sleep 1; done
-          cat "$D/update.log"
-          grep -q '이전 버전으로 되돌려 켰습니다' "$D/update.log"
-          curl -sf http://127.0.0.1:8787/api/health
-          before=$(wc -l < "$D/update.log"); launchctl kickstart "gui/$(id -u)/games.bite.update"; sleep 8
-          test "$before" = "$(wc -l < "$D/update.log")"
