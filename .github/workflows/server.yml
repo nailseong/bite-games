@@ -21,7 +21,7 @@ jobs:
           cat /tmp/log.txt; exit 1
   mac:
     runs-on: macos-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
