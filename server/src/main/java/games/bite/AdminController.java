@@ -32,9 +32,10 @@ public class AdminController {
                 th:first-child,td:first-child{text-align:left}</style>
                 <h1>한입 게임 현황</h1>
                 <p>사람 %s명 · 게임 %s번 · 완주 %s판 · 평균 총점 %s점 · 공유 %s번</p>
+                <p>후원 버튼: 완주한 %s명 중 %s명이 누름 (모두 %s번)</p>
                 <table><tr><th>게임<th>재밌음<th>플레이<th>사람<th>평균<th>100점 비율%s</table>"""
                 .formatted(s.get("players"), s.get("plays"), s.get("runs"), whole(s.get("avg_total")),
-                        s.get("shares"), rows);
+                        s.get("shares"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows);
     }
 
     private static long whole(Object v) {

@@ -32,6 +32,9 @@ public class ScoreStore {
                   player TEXT NOT NULL, game TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (player, game))""",
                 """
                 CREATE TABLE IF NOT EXISTS shares (
+                  id INTEGER PRIMARY KEY, at TEXT NOT NULL, player TEXT NOT NULL, total INTEGER NOT NULL)""",
+                """
+                CREATE TABLE IF NOT EXISTS tips (
                   id INTEGER PRIMARY KEY, at TEXT NOT NULL, player TEXT NOT NULL, total INTEGER NOT NULL)""")) {
             jdbc.sql(ddl).update();
         }
@@ -66,10 +69,17 @@ public class ScoreStore {
         jdbc.sql("INSERT INTO shares (at, player, total) VALUES (?, ?, ?)").params(now(), player, total).update();
     }
 
+    /** 후원 버튼을 누른 기록. 실제 결제는 없다. */
+    public void addTip(String player, int total) {
+        jdbc.sql("INSERT INTO tips (at, player, total) VALUES (?, ?, ?)").params(now(), player, total).update();
+    }
+
     public Map<String, Object> summary() {
         return jdbc.sql("""
                 SELECT (SELECT count(DISTINCT player) FROM plays) AS players, (SELECT count(*) FROM plays) AS plays,
                        (SELECT count(*) FROM runs) AS runs, (SELECT count(*) FROM shares) AS shares,
+                       (SELECT count(*) FROM tips) AS tips, (SELECT count(DISTINCT player) FROM tips) AS tippers,
+                       (SELECT count(DISTINCT player) FROM runs) AS finishers,
                        (SELECT coalesce(round(avg(total)), 0) FROM runs) AS avg_total""").query().singleRow();
     }
 

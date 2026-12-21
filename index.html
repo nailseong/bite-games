@@ -75,7 +75,15 @@ h2{font-weight:400;font-size:20px;margin:22px 0 0}
 .two{display:flex;gap:8px}.two button{flex:1}
 </style>
 <section id="menu"><button id="ext" hidden>기본 브라우저에서 열기</button><h1>한입 게임</h1><p>몇 초짜리 게임 36개 중 열 개가 나와요. 덜 해본 것부터 나와요.</p><button id="go" class="on">시작</button><h2>하나만 골라서 세 번 하기</h2><div id="list"></div><p id="note" hidden>점수와 ♡ 재밌음, 공유 횟수는 이름 없이 임의의 번호로만 저장돼요.</p></section>
-<section id="end" hidden><div id="sum"></div><p id="word"></p><p id="rank"></p><div class="two"><button id="share">공유하기</button><button id="again" class="on">한 판 더</button></div><p>재밌었던 게임을 골라두세요</p><div id="rows"></div><button id="copy">재밌었던 게임까지 복사</button><p id="out"></p></section>
+<section id="end" hidden><div id="sum"></div><p id="word"></p><p id="rank"></p><div class="two"><button id="share">공유하기</button><button id="again" class="on">한 판 더</button></div><p>재밌었던 게임을 골라두세요</p><div id="rows"></div><button id="copy">재밌었던 게임까지 복사</button><p id="out"></p><button id="tip"><svg viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.7 2.7 0 0 1 0 5.4H16M7.5 3.5v2.2M12 3.5v2.2"/></svg>개발자에게 커피 한 잔</button></section>
+<style>
+#tip{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:17px;background:#ffffff80}
+#thx{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#2a122099}
+#thx div{width:min(320px,100%);padding:26px 20px 20px;border:6px solid #2a1220;border-radius:30px;background:#fff;color:#2a1220;text-align:center;box-shadow:0 8px 0 #2a1220}
+#thx svg{width:96px;height:96px;stroke-width:0}#thx h3{font-weight:400;font-size:27px;line-height:1.2;margin:10px 0 8px}#thx p{margin:0 0 18px;font-size:19px}
+#thx button{width:100%;background:#2a1220;color:#ffd23f;font-size:20px}
+</style>
+<div id="thx" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><div><svg viewBox="0 0 100 100"><rect x="8" y="10" width="84" height="84" rx="27" fill="#2a1220"/><rect x="13" y="15" width="74" height="74" rx="22" fill="#ff5c8a"/><ellipse cx="29" cy="29" rx="8" ry="5" fill="#fff9"/><path d="M31 48q7-9 14 0M55 48q7-9 14 0" fill="none" stroke="#2a1220" stroke-width="5" stroke-linecap="round"/><path d="M38 62q12 13 24 0" fill="none" stroke="#2a1220" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="60" r="6" fill="#ff9fbd"/><circle cx="74" cy="60" r="6" fill="#ff9fbd"/></svg><h3 id="tt">아직 준비 중이에요!</h3><p>마음만 받을게요.<br>감사합니다!!</p><button id="ok">한 판 더 할래요</button></div></div>
 </main>
 <script>
 //core
@@ -523,6 +531,9 @@ const LINK='https://nailseong.github.io/bite-games/';
 $('share').onclick=async()=>{if(!mode)send('/shares',{total});const m=run.length*100,t=`한입 게임 ${total}점 / ${m}점\n${got.map(p=>p>=80?'🟩':p>=50?'🟨':'⬜').join('')}${allTop?`\n상위 ${allTop}%`:''}\n나 이길 수 있어?`;
  try{if(!navigator.share)throw 0;await navigator.share({text:t,url:LINK});return}catch(e){if(e?.name==='AbortError')return}
  try{await navigator.clipboard.writeText(t+'\n'+LINK);$('share').textContent='링크 복사됨!'}catch{$('out').textContent=t+'\n'+LINK}};
+// 후원 관심 확인용: 결제는 없고 누른 횟수만 셈
+$('tip').onclick=()=>{send('/tips',{total});[659,784,1047].forEach((f,i)=>beep(f,.25,.12,i*.1));$('thx').hidden=false;$('ok').focus({preventScroll:true})};
+$('ok').onclick=()=>{$('thx').hidden=true;begin(mode)};$('thx').onclick=e=>{if(e.target===$('thx'))$('thx').hidden=true};addEventListener('keydown',e=>{if(e.key==='Escape')$('thx').hidden=true});
 $('copy').onclick=async()=>{const f=GAMES.filter(v=>love[v.id]).map(v=>v.name),t=`한입 게임 ${total}점 / ${run.length*100}점\n${run.map((id,i)=>GAMES.find(v=>v.id===id).name+' '+got[i]).join(', ')}${f.length?'\n재밌었던 게임: '+f.join(', '):''}`;try{await navigator.clipboard.writeText(t);$('copy').textContent='복사했어요'}catch{$('out').textContent=t}};
 let go=0;// 처음 보는 게임은 시범을 잠깐이라도 보게 하고 시작
 const lock=()=>g.t||seen[g.id]?.3:1.6,help=()=>{if(ph!=='play')return;ph='intro';pt=0;go=0;demoStart();paint()};const press=()=>{if(ph==='intro'&&pt>lock()&&!go){go=.001;beep(660,.08)}};

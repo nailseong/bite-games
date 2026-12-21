@@ -72,6 +72,13 @@ public class ApiController {
         store.addShare(s.player(), s.total());
     }
 
+    @PostMapping("/tips")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void tip(@RequestBody Share s) {
+        check(player(s.player()) && between(s.total(), 0, 1000));
+        store.addTip(s.player(), s.total());
+    }
+
     private static boolean player(String v) {
         return v != null && PLAYER.matcher(v).matches();
     }
