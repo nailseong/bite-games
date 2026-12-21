@@ -45,13 +45,14 @@ button.on{background:var(--ink);color:var(--bg)}
 </style></head><body><main>
 <style>
 #bar{display:flex;justify-content:space-between;align-items:center;gap:8px;height:48px}
-#tot{font-size:28px;line-height:1}#bar div{display:flex;gap:6px;align-items:center}
+#tot{font-size:28px;line-height:1;white-space:nowrap}#bar div{display:flex;gap:6px;align-items:center}
 #bar button{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 12px}#bar .ic{width:46px;padding:0;font-size:22px}
+@media(max-width:430px){#bar .ic,#bar #redo{width:44px;padding:0}#redo span{display:none}#tot{font-size:clamp(20px,6.6vw,25px)}#rd{font-size:15px}#bar div{gap:5px}}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .off .v1,#snd:not(.off) .v0{display:none}
 canvas{display:block;width:100%;aspect-ratio:5/6;touch-action:none;cursor:pointer;border-radius:20px}
 </style>
-<div id="bar"><span id="tot">0점</span><div><span id="rd"></span><button id="redo" hidden><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.8 3v4.6h-4.6"/></svg>다시</button><button id="help" class="ic" aria-label="하는 법 보기" hidden>?</button><button id="snd" class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 9.3v5.4h3.7l5 4.1V5.2l-5 4.1z" fill="currentColor"/><path class="v1" d="M15.6 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.7 7.7 0 0 1 0 10.8"/><path class="v0" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div></div>
+<div id="bar"><span id="tot">0점</span><div><span id="rd"></span><button id="redo" aria-label="이 판 다시" hidden><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.8 3v4.6h-4.6"/></svg><span>다시</span></button><button id="help" class="ic" aria-label="하는 법 보기" hidden>?</button><button id="snd" class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 9.3v5.4h3.7l5 4.1V5.2l-5 4.1z" fill="currentColor"/><path class="v1" d="M15.6 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.7 7.7 0 0 1 0 10.8"/><path class="v0" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="home" class="ic" aria-label="홈으로" hidden><svg viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h4.3v-5.5h3.4V20H18V9.8"/></svg></button></div></div>
 <canvas id="cv" tabindex="0" aria-label="게임 화면"></canvas>
 <style>
 h1{font-weight:400;font-size:46px;line-height:1.05;margin:10px 0 6px}
@@ -67,12 +68,12 @@ h2{font-weight:400;font-size:20px;margin:22px 0 0}
 #rows div{display:grid;grid-template-columns:minmax(0,1fr) 52px 96px;align-items:center;gap:8px;background:#ffffff66;border-radius:14px;padding:4px 4px 4px 14px}
 #rows b{font-weight:400;text-align:right}
 #rows button{padding:0 6px;white-space:nowrap}
-#copy,#home{margin-top:10px;font-size:15px;background:none;text-decoration:underline}
+#copy{margin-top:10px;font-size:15px;background:none;text-decoration:underline}
 .two button{min-height:56px;font-size:20px}
 .two{display:flex;gap:8px}.two button{flex:1}
 </style>
 <section id="menu"><button id="ext" hidden>기본 브라우저에서 열기</button><h1>한입 게임</h1><p>몇 초짜리 게임 26개 중 열 개가 나와요. 덜 해본 것부터 나와요.</p><button id="go" class="on">시작</button><h2>하나만 골라서 세 번 하기</h2><div id="list"></div></section>
-<section id="end" hidden><div id="sum"></div><p id="word"></p><div class="two"><button id="share">공유하기</button><button id="again" class="on">한 판 더</button></div><p>재밌었던 게임을 골라두세요</p><div id="rows"></div><button id="copy">재밌었던 게임까지 복사</button><button id="home">게임 고르기</button><p id="out"></p></section>
+<section id="end" hidden><div id="sum"></div><p id="word"></p><div class="two"><button id="share">공유하기</button><button id="again" class="on">한 판 더</button></div><p>재밌었던 게임을 골라두세요</p><div id="rows"></div><button id="copy">재밌었던 게임까지 복사</button><p id="out"></p></section>
 </main>
 <script>
 //core
@@ -393,7 +394,7 @@ function demoDraw(a,b,z,dt){const{d,H}=dm;x.save();x.translate(a,b);x.scale(z,z)
 let ph='menu',g=null,run=[],ri=0,total=0,got=[],pt=0,last=0,mode=null,conf=[];
 const card=(k,h,f)=>{if(k<=0)return;const z=k<1?.5+Math.sin(k*2.1)*.58:1;x.save();x.translate(200,240);x.scale(z,z);x.rotate(-.02);box(-168,-h/2+8,336,h,32,INK);box(-168,-h/2,336,h,32,'#fff',7);f();x.restore()};
 const fit=(t,z,w)=>{x.font=z+'px Jua,sans-serif';const m=x.measureText(t).width;return m>w?z*w/m:z};
-const paint=()=>{const c=ph==='menu'||ph==='final'?'#ffcf3f':g.bg;document.documentElement.style.setProperty('--bg',c);document.querySelector('meta[name=theme-color]').content=c.startsWith('hsl')?'#ffffff':c;document.documentElement.style.setProperty('--ink',ph!=='menu'&&ph!=='final'&&g.ink||INK);$('menu').hidden=ph!=='menu';$('end').hidden=ph!=='final';cv.hidden=ph==='menu'||ph==='final';$('help').hidden=ph!=='play';$('redo').hidden=ph!=='play'||!g.reset;$('tot').textContent=ph==='menu'||ph==='final'?'':total+'점';$('rd').textContent=ph==='menu'||ph==='final'?'':`${ri+1}/${run.length}`};
+const paint=()=>{const c=ph==='menu'||ph==='final'?'#ffcf3f':g.bg;document.documentElement.style.setProperty('--bg',c);document.querySelector('meta[name=theme-color]').content=c.startsWith('hsl')?'#ffffff':c;document.documentElement.style.setProperty('--ink',ph!=='menu'&&ph!=='final'&&g.ink||INK);$('menu').hidden=ph!=='menu';$('end').hidden=ph!=='final';cv.hidden=ph==='menu'||ph==='final';$('home').hidden=ph==='menu';$('help').hidden=ph!=='play';$('redo').hidden=ph!=='play'||!g.reset;$('tot').textContent=ph==='menu'||ph==='final'?'':total+'점';$('rd').textContent=ph==='menu'||ph==='final'?'':`${ri+1}/${run.length}`};
 function begin(id){mode=id;total=0;got=[];ri=0;if(id)run=[id,id,id];else{const a=GAMES.map(v=>[v.id,(seen[v.id]||0)+Math.random()*.9]).sort((a,b)=>a[1]-b[1]).slice(0,10).map(v=>v[0]);for(let i=9;i;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}run=a}load()}
 function load(){g=Object.create(GAMES.find(v=>v.id===run[ri]));g.t=0;g.rt=0;g.on=false;g.res=null;g.end=(p,m,h)=>{if(g.res)return;g.res={p:pt100(p),m,h};g.rt=0;ph='result';$('help').hidden=$('redo').hidden=true};g.init(rng('r'+Math.random()));ph='intro';pt=0;go=0;demoStart();beep(520,.1);beep(780,.14,.11,.09);paint();scrollTo(0,0)}
 function score(){const p=g.res.p;got.push(p);seen[g.id]=(seen[g.id]||0)+1;put('seen',JSON.stringify(seen));ph='score';pt=0;(p>=80?[523,659,784,1047]:p>=50?[523,659]:[330,262]).forEach((f,i)=>beep(f,.25,.13,i*.09));conf=p>=80?Array.from({length:p>=95?70:34},()=>({a:Math.random()*T,v:150+Math.random()*300,r:4+Math.random()*7,c:pick(Math.random,['#ffd23f','#ff5c8a','#35c2b0','#fff','#7b8cff'])})):[]}
@@ -404,7 +405,7 @@ const hearts=()=>$('rows').querySelectorAll('button').forEach(b=>{const v=!!love
 $('rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;love[b.dataset.id]=!love[b.dataset.id];put('love',JSON.stringify(love));hearts()};
 $('list').innerHTML=GAMES.map(v=>`<button data-id="${v.id}"><i style="background:${v.id==='cham'?'#e86fd0':v.bg}"></i><span>${v.name}${v.nw?'<small>새 게임</small>':''}</span></button>`).join('');
 $('list').onclick=e=>{const b=e.target.closest('button');if(b)begin(b.dataset.id)};
-$('help').onclick=()=>help();$('go').onclick=()=>begin(null);$('again').onclick=()=>begin(mode);$('home').onclick=()=>{ph='menu';paint();scrollTo(0,0)};$('redo').onclick=()=>{if(ph==='play')g.reset()};
+$('help').onclick=()=>help();$('go').onclick=()=>begin(null);$('again').onclick=()=>begin(mode);$('home').onclick=()=>{if(id!==null)id=null;dm=null;ph='menu';paint();scrollTo(0,0)};$('redo').onclick=()=>{if(ph==='play')g.reset()};
 const sl=()=>{const b=$('snd');b.className=snd?'ic':'ic off';b.setAttribute('aria-pressed',snd);b.setAttribute('aria-label',snd?'소리 끄기':'소리 켜기')};sl();$('snd').onclick=()=>{snd=!snd;sl();put('snd',snd?1:0)};
 // 공유 창이 없는 곳(이 미리보기 등)에서는 링크까지 복사
 const LINK='https://nailseong.github.io/bite-games/';
@@ -414,7 +415,7 @@ $('share').onclick=async()=>{const m=run.length*100,t=`한입 게임 ${total}점
 $('copy').onclick=async()=>{const f=GAMES.filter(v=>love[v.id]).map(v=>v.name),t=`한입 게임 ${total}점 / ${run.length*100}점\n${run.map((id,i)=>GAMES.find(v=>v.id===id).name+' '+got[i]).join(', ')}${f.length?'\n재밌었던 게임: '+f.join(', '):''}`;try{await navigator.clipboard.writeText(t);$('copy').textContent='복사했어요'}catch{$('out').textContent=t}};
 let go=0;// 처음 보는 게임은 시범을 잠깐이라도 보게 하고 시작
 const lock=()=>g.t||seen[g.id]?.3:1.6,help=()=>{if(ph!=='play')return;ph='intro';pt=0;go=0;demoStart();paint()};const press=()=>{if(ph==='intro'&&pt>lock()&&!go){go=.001;beep(660,.08)}};
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;requestAnimationFrame(frame);if(cv.hidden)return;pt+=dt;const w=Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,2.5));if(cv.width!==w){cv.width=w;cv.height=Math.round(w*1.2)}x.setTransform(w/400,0,0,w/400,0,0);x.globalAlpha=1;x.fillStyle=g.bg;x.fillRect(0,0,W,H);
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;requestAnimationFrame(frame);if(cv.hidden)return;pt+=dt;const w=Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,2.5));if(cv.width!==w||cv.height!==Math.round(w*1.2)){cv.width=w;cv.height=Math.round(w*1.2)}x.setTransform(w/400,0,0,w/400,0,0);x.globalAlpha=1;x.fillStyle=g.bg;x.fillRect(0,0,W,H);
  g.on=ph==='play';if(ph==='play'){g.t+=dt;if(g.t>g.lim){g.timeout?g.timeout():g.end(0,'시간 끝!',1)}}else if(ph!=='intro')g.rt+=dt;
  x.save();g.draw(ph==='intro'?0:dt);x.restore();x.textBaseline='middle';
  if(ph==='play'){const l=1-g.t/g.lim,late=l<.25,n=g.now?.(),w=n===undefined?l:n/100;box(0,0,400,8,4,'#00000022');box(0,0,Math.max(8,400*w),8,4,late?'#ff2f4f':n===undefined?'#fff':'#ffe45c');if(n!==undefined){const a=cl(400*w,30,370);box(a-29,0,58,25,12,late?'#ff2f4f':INK);txt(n,a,14,19,late?'#fff':'#ffd23f',0)}if(g.tip)txt(g.tip,200,454,26,'#fff')}
