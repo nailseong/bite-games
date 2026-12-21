@@ -11,7 +11,7 @@ if(/KAKAOTALK/i.test(navigator.userAgent)){
   },150));
 }
 </script>
-<meta name="description" content="몇 초짜리 미니게임 35개가 이어지는 한입 게임">
+<meta name="description" content="몇 초짜리 미니게임 34개가 이어지는 한입 게임">
 <meta name="theme-color" content="#ffcf3f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,7 +22,7 @@ if(/KAKAOTALK/i.test(navigator.userAgent)){
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://nailseong.github.io/bite-games/">
-<meta property="og:image" content="https://nailseong.github.io/bite-games/icons/og.png?v=3">
+<meta property="og:image" content="https://nailseong.github.io/bite-games/icons/og.png?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -58,7 +58,7 @@ canvas{display:block;width:100%;aspect-ratio:5/6;touch-action:none;cursor:pointe
 h1{font-weight:400;font-size:46px;line-height:1.05;margin:10px 0 6px}
 #menu #note{font-size:14px;margin:18px 0 0}
 #ext{width:100%;border:3px solid #2a1220;background:#fff}
-#menu p{margin:0 0 16px}#go{width:100%;min-height:64px;font-size:26px}
+#menu p{margin:0 0 16px}#jl{display:block;margin:10px 0 0;padding:12px 16px;border-radius:14px;background:#ffffff8c;color:inherit;text-decoration:none;font-size:19px;text-align:center}#go{width:100%;min-height:64px;font-size:26px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-top:10px}
 #list button{display:flex;align-items:center;gap:10px;min-height:58px;text-align:left;color:#2a1220;line-height:1.15}
 #list small{display:block;font-size:13px;color:#b3202f}
@@ -69,7 +69,7 @@ h2{font-weight:400;font-size:20px;margin:22px 0 0}
 .two button{min-height:56px;font-size:20px}
 .two{display:flex;gap:8px}.two button{flex:1}
 </style>
-<section id="menu"><button id="ext" hidden>기본 브라우저에서 열기</button><h1>한입 게임</h1><p>몇 초짜리 게임 35개 중 열 개가 나와요. 덜 해본 것부터 나와요.</p><button id="go" class="on">시작</button><h2>하나만 골라서 세 번 하기</h2><div id="list"></div><p id="note" hidden>점수와 좋아요·싫어요, 공유 횟수는 이름 없이 임의의 번호로만 저장돼요.</p></section>
+<section id="menu"><button id="ext" hidden>기본 브라우저에서 열기</button><h1>한입 게임</h1><p>몇 초짜리 게임 34개 중 열 개가 나와요. 덜 해본 것부터 나와요.</p><button id="go" class="on">시작</button><a id="jl" href="jelly/" hidden>젤리 뭉치기만 100판 하기 →</a><h2>하나만 골라서 세 번 하기</h2><div id="list"></div><p id="note" hidden>점수와 좋아요·싫어요, 공유 횟수는 이름 없이 임의의 번호로만 저장돼요.</p></section>
 <section id="end" hidden><div id="sum"></div><p id="word"></p><p id="rank"></p><div class="two"><button id="share">공유하기</button><button id="again" class="on">한 판 더</button></div><button id="tip"><svg viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.7 2.7 0 0 1 0 5.4H16M7.5 3.5v2.2M12 3.5v2.2"/></svg>개발자에게 커피 한 잔</button><p id="out"></p></section>
 <style>
 #tip{align-self:center;display:inline-flex;align-items:center;gap:8px;margin:14px auto 4px;font-size:17px;background:#ffffff80}
@@ -356,11 +356,6 @@ const GAMES=[
  blob(a,b,r,c,f=1){x.beginPath();for(let i=0;i<=40;i++){const g=i/40*T,q=r*(1+.09*Math.sin(g*5+1)+.05*Math.sin(g*3));x.lineTo(a+Math.cos(g)*q,b+Math.sin(g)*q)}x.fillStyle=c;x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();if(f){eyes(a,b-4,r*.3,r*.1);x.save();x.translate(a,b+4);x.scale(r/50,r/50);smile(0,0,12);x.restore()}},
  draw(dt){if(this.wt){this.wt-=dt;if(this.wt<=0){this.wt=0;this.o=[];this.got=null}}txt('이 색을 만들어요',110,60,24,INK,0);this.blob(110,150,56,this.K[this.q]);const c=this.o.length===2?this.got:this.o.length?this.C[this.o[0]][1]:'#efe7ff';txt('팔레트',295,60,24,INK,0);this.blob(295,150,this.res?56+Math.sin(this.rt*10)*4:50,c,!!this.res);txt(this.o.map(i=>this.C[i][0]).join(' + ')||'?',295,245,24,INK,0);this.ord.forEach((c,i)=>{const a=50+i*100,s=this.o.includes(c);box(a-38,s?352:340,76,96,16,'#fff',5);box(a-30,s?384:372,60,56,10,this.C[c][1],3);box(a-22,s?342:328,44,18,6,'#cfd5de',4);txt(this.C[c][0],a,s?466:456,18,INK,0)});if(this.res&&this.res.p)pop('똑같아요!',290,56,this.rt-.1,'#ffd23f')}},
 
-{id:'shadow',name:'그림자 주인',verb:'그림자 주인 찾기!',goal:'누구 그림자?',bg:'#7a6fd6',lim:12,nw:2,hide:1,
- init(r){const a=SHAPES.map((_,i)=>i);for(let i=a.length-1;i;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}this.o=a.slice(0,6);this.m=pick(r,this.o);this.rot=(.5+r()*2.4)*(r()<.5?-1:1);this.bad=0;this.sh={}},
- down(p){if(this.res||p[1]<228)return;const i=cl(p[0]/133|0,0,2)+3*cl((p[1]-232)/120|0,0,1);if(this.o[i]===this.m){beep(880,.2);this.win(1.7)}else if(this.sh[i]===undefined){this.bad++;this.sh[i]=this.t;beep(150,.18)}},timeout(){this.end(0,`주인은 ${SHAPES[this.m][0]}`,1.6)},
- draw(){const k=this.res?ease(this.rt/.5):0,s=SHAPES[this.m],ro=this.rot+(this.tw==='turn'?this.t*2.2:0);box(110,18,180,200,28,'#f3efff',5);if(k<.5){x.save();x.translate(200,118);x.rotate(ro*(1-k));x.scale(1,1);x.fillStyle='#2a1f52';const p=new Path2D(s[2]);x.fill(p);x.restore()}else figure(s,200,118,ro*(1-k),1);this.o.forEach((q,i)=>{const a=68+i%3*132,b=290+(i/3|0)*120,w=this.sh[i]!==undefined;box(a-58,b-54,116,108,20,this.res&&q===this.m?'#ffe45c':w?'#ff9fb0':'#fff',5);x.globalAlpha=w?.4:1;figure(SHAPES[q],a,b,0,.52);x.globalAlpha=1});if(this.res&&this.res.p)pop('나였지롱!',224,58,this.rt-.3,'#ffd23f')}},
-
 {id:'dodge',tall:1,name:'우주 산책',verb:'별 먹고 돌 피하기!',goal:'8초 버티기',bg:'#1f2a55',ink:'#fff',lim:12,nw:2,
  init(r){this.x=200;this.y=this.H-80;this.k=0;this.it=[];const S=this.tw==='fast'?1.35:1;let l=[200,this.H-80];for(let i=0;i<5;i++){let q;do q=[45+r()*310,95+r()*(this.H-165)];while(Math.hypot(q[0]-l[0],q[1]-l[1])<110);l=q;this.it.push({s:1,t:.3+i*1.35,x:q[0],y:q[1],r:17})}for(let i=0;i<11*S;i++)this.it.push({t:.5+i*.68/S+r()*.2,x:30+r()*340,v:(170+r()*110)*S,r:17+r()*13});this.bg0=Array.from({length:46},()=>[r()*400,r()*this.H,1+r()*1.6])},
  down(p){this.o=[p[0]-this.x,p[1]-this.y]},move(p){if(this.o&&!this.res){this.x=cl(p[0]-this.o[0],24,376);this.y=cl(p[1]-this.o[1],72,this.H-28);this.o=[p[0]-this.x,p[1]-this.y]}},up(){this.o=undefined},
@@ -411,7 +406,6 @@ wire:{A:g=>(g.S-62)/158,B:g=>(g.S-62)/31.5,lo:50},
 size:{A:()=>2.6,B:()=>13,lo:40,pen:g=>g.bad*15},
 gone:{A:()=>.9,B:()=>7,lo:55,clk:g=>g.t-g.sh-.6},
 mix:{A:()=>1.7,B:()=>10,lo:45,pen:g=>g.bad*20},
-shadow:{A:()=>1.2,B:()=>9,lo:40,pen:g=>g.bad*25},
 cups:{A:()=>.7,B:()=>6,lo:60,clk:g=>g.t-g.T1},
 heavy:{A:()=>1.5,B:()=>9,lo:45},
 stars:{A:g=>g.tw==='mess'?3.8:2.2,B:()=>14,lo:45},
@@ -426,7 +420,7 @@ GAMES.find(v=>v.id==='mugung').now=function(){return Math.round(cl(100-Math.max(
 function bits(g,dt){g.bits=g.bits.filter(p=>(p.t+=dt)<p.l);for(const p of g.bits){const k=p.t/p.l;x.globalAlpha=1-k;if(p.ring){x.lineWidth=14*(1-k)+1;x.strokeStyle=p.c;x.beginPath();x.arc(p.x,p.y,20+p.r*k*1.6,0,T);x.stroke()}else circ(p.x+p.u*p.t,p.y+p.v*p.t+330*p.t*p.t,p.r*(1-k*.6),p.c)}x.globalAlpha=1}
 
 // ───────── 변주: 두 번째 만남부터 규칙이 조금씩 바뀜. 값은 팝업에 보이는 한 줄
-const TW={half:{move:'그림이 왔다 갔다 해요',spin:'그림이 빙글빙글 돌아요'},seal:{move:'그림이 흔들흔들 움직여요'},pour:{fast:'콸콸! 아주 빨리 나와요',drip:'찔끔찔끔 끊겨 나와요'},time:{half:'0.5초까지 맞춰야 해요',lie:'시계가 거짓말을 해요'},round:{tri:'이번엔 세모를 그려요',sq:'이번엔 네모를 그려요'},croc:{close:'벌린 입을 다물려요',auto:'입이 저절로 움직여요'},count:{walk:'병아리가 돌아다녀요',mix:'파란 새는 빼고 세요'},noodle:{tilt:'국수가 비스듬해요'},burger:{jerk:'재료가 갈팡질팡해요',cloud:'구름이 가운데를 가려요'},cham:{light:'색 말고 밝기를 맞춰요'},worm:{end:'꽃은 맨 마지막에 먹어요'},odd:{wob:'다들 춤추고 있어요'},frog:{back:'노래를 거꾸로 눌러요',fast:'노래가 빨라졌어요'},coin:{no100:'100원이 다 떨어졌어요',no50:'50원이 다 떨어졌어요'},mirror:{tilt:'나비가 기울어 날아요'},land:{heavy:'힘센 별! 훅 떨어져요',soft:'가벼운 별! 둥실 떠요'},puff:{poker:'풍선이 겁먹은 티를 안 내요',quick:'순식간에 부풀어요'},mugung:{trick:'술래가 속임수를 써요',quick:'술래가 자주 돌아봐요'},pair:{swap:'카드 두 장이 자리를 바꿔요',more:'카드가 16장으로 늘었어요'},wire:{slim:'길이 좁아졌어요',night:'밤이라 앞이 안 보여요'},spin:{auto:'원이 저절로 돌아요'},size:{desc:'큰 것부터 눌러요',swim:'물고기가 헤엄쳐요'},gone:{new:'새로 온 친구를 찾아요'},lamp:{diag:'대각선 칸이 같이 바뀌어요'},park:{ice:'빙판이라 미끄러져요'},mix:{shuf:'물감 자리가 바뀌었어요'},shadow:{turn:'그림자가 빙글빙글 돌아요'},dodge:{fast:'돌이 더 빨라졌어요'},cups:{fast:'손이 더 빨라졌어요'},heavy:{light:'제일 가벼운 걸 골라요'},stars:{mess:'번호가 뒤죽박죽이에요'},fit:{big:'빈칸이 더 커졌어요'},sort:{flip:'중간에 자리가 바뀌어요'}};
+const TW={half:{move:'그림이 왔다 갔다 해요',spin:'그림이 빙글빙글 돌아요'},seal:{move:'그림이 흔들흔들 움직여요'},pour:{fast:'콸콸! 아주 빨리 나와요',drip:'찔끔찔끔 끊겨 나와요'},time:{half:'0.5초까지 맞춰야 해요',lie:'시계가 거짓말을 해요'},round:{tri:'이번엔 세모를 그려요',sq:'이번엔 네모를 그려요'},croc:{close:'벌린 입을 다물려요',auto:'입이 저절로 움직여요'},count:{walk:'병아리가 돌아다녀요',mix:'파란 새는 빼고 세요'},noodle:{tilt:'국수가 비스듬해요'},burger:{jerk:'재료가 갈팡질팡해요',cloud:'구름이 가운데를 가려요'},cham:{light:'색 말고 밝기를 맞춰요'},worm:{end:'꽃은 맨 마지막에 먹어요'},odd:{wob:'다들 춤추고 있어요'},frog:{back:'노래를 거꾸로 눌러요',fast:'노래가 빨라졌어요'},coin:{no100:'100원이 다 떨어졌어요',no50:'50원이 다 떨어졌어요'},mirror:{tilt:'나비가 기울어 날아요'},land:{heavy:'힘센 별! 훅 떨어져요',soft:'가벼운 별! 둥실 떠요'},puff:{poker:'풍선이 겁먹은 티를 안 내요',quick:'순식간에 부풀어요'},mugung:{trick:'술래가 속임수를 써요',quick:'술래가 자주 돌아봐요'},pair:{swap:'카드 두 장이 자리를 바꿔요',more:'카드가 16장으로 늘었어요'},wire:{slim:'길이 좁아졌어요',night:'밤이라 앞이 안 보여요'},spin:{auto:'원이 저절로 돌아요'},size:{desc:'큰 것부터 눌러요',swim:'물고기가 헤엄쳐요'},gone:{new:'새로 온 친구를 찾아요'},lamp:{diag:'대각선 칸이 같이 바뀌어요'},park:{ice:'빙판이라 미끄러져요'},mix:{shuf:'물감 자리가 바뀌었어요'},dodge:{fast:'돌이 더 빨라졌어요'},cups:{fast:'손이 더 빨라졌어요'},heavy:{light:'제일 가벼운 걸 골라요'},stars:{mess:'번호가 뒤죽박죽이에요'},fit:{big:'빈칸이 더 커졌어요'},sort:{flip:'중간에 자리가 바뀌어요'}};
 let lastTw={};try{lastTw=JSON.parse(localStorage.getItem('bite:tw'))||{}}catch{}
 // 처음엔 기본, 다음부터는 변주가 더 자주 나오고 직전과 같은 건 피함
 function twist(id){const n=seen[id]||0;let o=['',...Object.keys(TW[id]||{})];if(!n||o.length<2)return'';const l=lastTw[id]??'';if(o.length>2||l)o=o.filter(v=>v!==l||(v===''&&o.length<3&&l!==''));else if(Math.random()<.7)o=o.slice(1);const v=o[Math.random()*o.length|0];lastTw[id]=v;put('tw',JSON.stringify(lastTw));return v}
@@ -436,13 +430,12 @@ const shade=(h,d)=>{const n=parseInt(h.slice(1),16),R=(n>>16)/255,G=(n>>8&255)/2
 
 // ───────── 시범: 게임을 작은 화면에 하나 더 띄우고 손가락이 대신 플레이함
 // 명령: ['go',x,y,초,일정속도] ['down'] ['up'] ['wait',초] ['till',조건]
-const CAP={park:'꾹 눌러 출발하고, 떼면 멈춰요',mix:'두 색을 골라 같은 색을 만들어요',shadow:'누구 그림자인지 골라요',dodge:'날아다니며 별은 먹고 돌은 피해요',cups:'공이 든 컵을 끝까지 따라가요',heavy:'기운 쪽이 더 무거워요',stars:'1번부터 손을 떼지 말고 이어요',fit:'빈칸과 모양이 같은 조각을 골라요',sort:'같은 그림 쪽을 빠르게 눌러요',half:'손가락으로 쓱 그어요',jelly:'밀면 끝까지 미끄러져요',seal:'무게 중심 밑으로 끌고 손을 떼요',pour:'꾹 누르다 점선에서 떼요',time:'속으로 세다가 그때 눌러요',round:'한 번에 크게 한 바퀴',croc:'위턱을 잡고 벌려요',count:'잠깐 보고 몇 마리인지 골라요',noodle:'위에 걸린 국수만큼 당겨요',burger:'빵 위에 왔을 때 눌러요',cham:'좌우로 끌면 색이 바뀌어요',worm:'손을 떼지 말고 모든 잎을 지나요',odd:'혼자 다르게 생긴 양을 눌러요',frog:'노래한 순서대로 눌러요',coin:'동전을 눌러 금액을 맞춰요',mirror:'반대쪽 날개 같은 자리를 눌러요',land:'누르면 느려져요. 살살 내려요',puff:'꾹 눌러 불고 터지기 전에 떼요',mugung:'누르면 걷고, 돌아보면 떼요',pair:'외웠다가 같은 그림을 골라요',wire:'벌을 끌어 길 안으로만 가요',spin:'가운데 원을 돌려 그림을 이어요',size:'작은 물고기부터 차례로 눌러요',gone:'없어진 그림을 골라요',lamp:'누르면 옆 칸 불도 같이 바뀌어요',pipe:'관을 눌러 돌려서 물길을 이어요'};
+const CAP={park:'꾹 눌러 출발하고, 떼면 멈춰요',mix:'두 색을 골라 같은 색을 만들어요',dodge:'날아다니며 별은 먹고 돌은 피해요',cups:'공이 든 컵을 끝까지 따라가요',heavy:'기운 쪽이 더 무거워요',stars:'1번부터 손을 떼지 말고 이어요',fit:'빈칸과 모양이 같은 조각을 골라요',sort:'같은 그림 쪽을 빠르게 눌러요',half:'손가락으로 쓱 그어요',jelly:'밀면 끝까지 미끄러져요',seal:'무게 중심 밑으로 끌고 손을 떼요',pour:'꾹 누르다 점선에서 떼요',time:'속으로 세다가 그때 눌러요',round:'한 번에 크게 한 바퀴',croc:'위턱을 잡고 벌려요',count:'잠깐 보고 몇 마리인지 골라요',noodle:'위에 걸린 국수만큼 당겨요',burger:'빵 위에 왔을 때 눌러요',cham:'좌우로 끌면 색이 바뀌어요',worm:'손을 떼지 말고 모든 잎을 지나요',odd:'혼자 다르게 생긴 양을 눌러요',frog:'노래한 순서대로 눌러요',coin:'동전을 눌러 금액을 맞춰요',mirror:'반대쪽 날개 같은 자리를 눌러요',land:'누르면 느려져요. 살살 내려요',puff:'꾹 눌러 불고 터지기 전에 떼요',mugung:'누르면 걷고, 돌아보면 떼요',pair:'외웠다가 같은 그림을 골라요',wire:'벌을 끌어 길 안으로만 가요',spin:'가운데 원을 돌려 그림을 이어요',size:'작은 물고기부터 차례로 눌러요',gone:'없어진 그림을 골라요',lamp:'누르면 옆 칸 불도 같이 바뀌어요',pipe:'관을 눌러 돌려서 물길을 이어요'};
 function*hit(a,b,s=.32){yield['go',a,b,s];yield['down'];yield['wait',.1];yield['up'];yield['wait',.1]}
 function*pull(a,b,c,d,s=.9){yield['go',a,b,.35];yield['wait',.15];yield['down'];yield['go',c,d,s];yield['wait',.2];yield['up']}
 const DEMO={
 *park(d){yield['go',200,390,.3];yield['down'];yield['till',()=>d.x+d.v*d.v/(2*d.br)>=d.P-5];yield['up']},
 *mix(d){for(const c of d.q)yield*hit(50+d.ord.indexOf(+c)*100,410,.5)},
-*shadow(d){const i=d.o.indexOf(d.m);yield['wait',.6];yield*hit(68+i%3*132,295+(i/3|0)*120,.5)},
 *dodge(d){const S=d.it.filter(f=>f.s),P=[[0,200,400],...S.map(f=>[f.t+.75,f.x,f.y]),[9,200,400]],at=t=>{let i=1;while(i<P.length-1&&t>P[i][0])i++;const[a,b]=[P[i-1],P[i]],k=cl((t-a[0])/(b[0]-a[0]),0,1),e=k*k*(3-2*k);return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e]};
  d.it=d.it.filter(f=>{if(f.s)return true;for(let n=0;n<40;n++){let ok=true;for(let t=f.t;t<Math.min(9,f.t+520/f.v)&&ok;t+=.03){const[a,b]=at(t);ok=Math.hypot(a-f.x,b-((t-f.t)*f.v-30))>f.r+30}if(ok)return true;f.x=30+Math.random()*340}return false});
  yield['go',215,425,.1];yield['down'];for(;;){const[a,b]=at(d.t+.05);yield['go',a+15,b+25,.05,1]}},
@@ -547,6 +540,7 @@ cv.addEventListener('pointerdown',e=>{if(ph==='intro'){press();return}if(ph==='s
 cv.addEventListener('pointermove',e=>{if(e.pointerId===id&&ph==='play')g.move?.(gat(e))});
 for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(e.pointerId!==id)return;id=null;if(ph==='play')g.up?.()});
 addEventListener('keydown',e=>{if(ph==='intro'&&e.target===cv&&(e.key==='Enter'||e.key===' ')){e.preventDefault();press();return}const d=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key);if(d>=0&&ph==='play'&&g.key){e.preventDefault();g.key(d)}});
+if(/github\.io$/.test(location.hostname))$('jl').hidden=false;
 // 아이폰 사파리는 touchmove를 막아야 화면이 끌려가지 않음
 cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());cv.addEventListener('contextmenu',e=>e.preventDefault());
