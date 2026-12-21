@@ -19,7 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ApiController {
 
     /** 게임을 추가하면 여기에도 id를 추가한다. */
-    /** 게임 id → 화면에 보이는 이름. 게임을 추가하면 여기에도 넣는다. */
+    /** 게임 id → 화면에 보이는 이름. 게임을 추가하면 여기에도 넣는다. 뺀 게임(ladder)은 옛 기록 때문에 남겨 둔다. */
     static final Map<String, String> GAMES = Map.ofEntries(
             Map.entry("half", "반띵"),
             Map.entry("jelly", "젤리 뭉치기"),
@@ -89,8 +89,9 @@ public class ApiController {
     public record Share(String player, Integer total) {}
 
     @GetMapping("/health")
-    public Map<String, Boolean> health() {
-        return Map.of("ok", true);
+    public Map<String, Object> health() {
+        // api는 화면이 쓰는 기능이 늘 때 올린다. 맥미니가 갱신됐는지 밖에서 확인할 때 본다.
+        return Map.of("ok", true, "api", 3);
     }
 
     @PostMapping("/plays")

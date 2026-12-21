@@ -11,7 +11,7 @@ if(/KAKAOTALK/i.test(navigator.userAgent)){
   },150));
 }
 </script>
-<meta name="description" content="몇 초짜리 미니게임 36개가 이어지는 한입 게임">
+<meta name="description" content="몇 초짜리 미니게임 35개가 이어지는 한입 게임">
 <meta name="theme-color" content="#ffcf3f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,7 +22,7 @@ if(/KAKAOTALK/i.test(navigator.userAgent)){
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://nailseong.github.io/bite-games/">
-<meta property="og:image" content="https://nailseong.github.io/bite-games/icons/og.png?v=2">
+<meta property="og:image" content="https://nailseong.github.io/bite-games/icons/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -74,16 +74,16 @@ h2{font-weight:400;font-size:20px;margin:22px 0 0}
 .two button{min-height:56px;font-size:20px}
 .two{display:flex;gap:8px}.two button{flex:1}
 </style>
-<section id="menu"><button id="ext" hidden>기본 브라우저에서 열기</button><h1>한입 게임</h1><p>몇 초짜리 게임 36개 중 열 개가 나와요. 덜 해본 것부터 나와요.</p><button id="go" class="on">시작</button><h2>하나만 골라서 세 번 하기</h2><div id="list"></div><p id="note" hidden>점수와 좋아요·싫어요, 공유 횟수는 이름 없이 임의의 번호로만 저장돼요.</p></section>
+<section id="menu"><button id="ext" hidden>기본 브라우저에서 열기</button><h1>한입 게임</h1><p>몇 초짜리 게임 35개 중 열 개가 나와요. 덜 해본 것부터 나와요.</p><button id="go" class="on">시작</button><h2>하나만 골라서 세 번 하기</h2><div id="list"></div><p id="note" hidden>점수와 좋아요·싫어요, 공유 횟수는 이름 없이 임의의 번호로만 저장돼요.</p></section>
 <section id="end" hidden><div id="sum"></div><p id="word"></p><p id="rank"></p><div class="two"><button id="share">공유하기</button><button id="again" class="on">한 판 더</button></div><button id="tip"><svg viewBox="0 0 24 24"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.5a2.7 2.7 0 0 1 0 5.4H16M7.5 3.5v2.2M12 3.5v2.2"/></svg>개발자에게 커피 한 잔</button><div id="rows"></div><p id="out"></p></section>
 <style>
 #tip{display:inline-flex;align-items:center;gap:8px;margin:14px auto 4px;font-size:17px;background:#ffffff80}
 #thx{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#2a122099}
-#thx div{width:min(320px,100%);padding:26px 20px 20px;border:6px solid #2a1220;border-radius:30px;background:#fff;color:#2a1220;text-align:center;box-shadow:0 8px 0 #2a1220}
-#thx svg{width:96px;height:96px;stroke-width:0}#thx h3{font-weight:400;font-size:27px;line-height:1.2;margin:10px 0 8px}#thx p{margin:0 0 18px;font-size:19px}
-#thx button{width:100%;background:#2a1220;color:#ffd23f;font-size:20px}
+#thx div{position:relative;width:min(320px,100%);padding:34px 20px 30px;border:6px solid #2a1220;border-radius:30px;background:#fff;color:#2a1220;text-align:center;box-shadow:0 8px 0 #2a1220}
+#thx svg{width:96px;height:96px;stroke-width:0}#thx h3{font-weight:400;font-size:27px;line-height:1.2;margin:10px 0 8px}#thx p{margin:0;font-size:19px}
+#thx button{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#2a122014;color:#2a1220}#thx button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 </style>
-<div id="thx" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><div><svg viewBox="0 0 100 100"><rect x="8" y="10" width="84" height="84" rx="27" fill="#2a1220"/><rect x="13" y="15" width="74" height="74" rx="22" fill="#ff5c8a"/><ellipse cx="29" cy="29" rx="8" ry="5" fill="#fff9"/><path d="M31 48q7-9 14 0M55 48q7-9 14 0" fill="none" stroke="#2a1220" stroke-width="5" stroke-linecap="round"/><path d="M38 62q12 13 24 0" fill="none" stroke="#2a1220" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="60" r="6" fill="#ff9fbd"/><circle cx="74" cy="60" r="6" fill="#ff9fbd"/></svg><h3 id="tt">아직 준비 중이에요!</h3><p>마음만 받을게요.<br>감사합니다!!</p><button id="ok">한 판 더 할래요</button></div></div>
+<div id="thx" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><div><button id="ok" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><svg viewBox="0 0 100 100"><rect x="8" y="10" width="84" height="84" rx="27" fill="#2a1220"/><rect x="13" y="15" width="74" height="74" rx="22" fill="#ff5c8a"/><ellipse cx="29" cy="29" rx="8" ry="5" fill="#fff9"/><path d="M31 48q7-9 14 0M55 48q7-9 14 0" fill="none" stroke="#2a1220" stroke-width="5" stroke-linecap="round"/><path d="M38 62q12 13 24 0" fill="none" stroke="#2a1220" stroke-width="5" stroke-linecap="round"/><circle cx="26" cy="60" r="6" fill="#ff9fbd"/><circle cx="74" cy="60" r="6" fill="#ff9fbd"/></svg><h3 id="tt">아직 준비 중이에요!</h3><p>마음만 받을게요.<br>감사합니다!!</p></div></div>
 </main>
 <script>
 //core
@@ -371,12 +371,6 @@ const GAMES=[
  draw(dt){for(const[a,b,q]of this.bg0)circ(a,(b+this.t*30)%this.H,q,'#ffffff90');const Y=this.y;for(const f of[...this.it].sort((a,b)=>(b.s||0)-(a.s||0))){if(this.t<f.t||f.off)continue;const y=f.s?f.y:(this.t-f.t)*f.v-30;if(y>this.H+30)continue;if(this.on&&!this.res&&Math.hypot(f.x-this.x,y-Y)<f.r+17){if(f.s){f.off=1;this.k++;beep(700+this.k*120,.15);this.yum=[f.x,f.y,this.t]}else{this.hit=true;beep(80,.45,.25);buzz(80);this.end(Math.min(45,this.t/8*30+this.k*4),`${this.t.toFixed(1)}초 버텼어요`,1.7)}}if(f.s){x.beginPath();for(let i=0;i<10;i++){const a=i*PI/5-PI/2+Math.sin(this.t*3)*.3,q=(i%2?9:19)*Math.min(1,(this.t-f.t)*5+.1);x.lineTo(f.x+Math.cos(a)*q,y+Math.sin(a)*q)}x.closePath();x.fillStyle='#ffd23f';x.fill();x.lineWidth=3;x.lineJoin='round';x.strokeStyle=INK;x.stroke()}else{oval(f.x,y,f.r,f.r*.92,'#a08877',4);circ(f.x-f.r*.3,y-f.r*.2,f.r*.22,'#7d6758');circ(f.x+f.r*.35,y+f.r*.25,f.r*.16,'#7d6758')}}
   if(this.on&&!this.res&&this.t>=8)this.end(50+this.k*10,this.k===5?'별까지 전부 먹었어요':`8초 버티고 별 ${this.k}개!`,1.6);if(this.yum&&this.t-this.yum[2]<.5){const k=(this.t-this.yum[2])*2;x.globalAlpha=1-k;txt('+10',this.yum[0],this.yum[1]-k*34,28,'#ffd23f');x.globalAlpha=1}x.save();x.translate(this.x,Y);if(this.hit)x.rotate(this.rt*7);oval(0,0,26,25,'#ffffff40',3);oval(0,2,18,17,'#ffe14a',3.5);eyes(0,-1,6,2.8);if(this.hit)oval(0,8,4,5,INK);else smile(0,3,4);x.restore();txt(`별 ${this.k} / 5`,200,40,28,'#ffd23f',0);if(!this.res&&this.t<1.4)txt('끌면 어디든 날아가요',200,this.H-18,22,'#fff',0);if(this.res)pop(this.hit?'쿵!':'살았다!',this.H/2-20,72,this.rt-.1,'#ffd23f')}},
 
-{id:'ladder',name:'사다리 타기',verb:'어디로 갈까?',goal:'도착 칸 고르기',bg:'#ffb870',lim:16,nw:2,hide:1,
- init(r){const L=this.tw==='long'?9:7;this.L=L;this.g=[];for(let i=0;i<L;i++){let c;do c=r()*3|0;while(i&&c===this.g[i-1]&&r()<.7);this.g.push(c)}this.s=r()*4|0;let q=this.s;this.pa=[[q,72]];const H=276/(L+1);this.g.forEach((c,i)=>{const y=86+H*(i+1);if(c===q||c===q-1){this.pa.push([q,y]);q=c===q?q+1:q-1;this.pa.push([q,y])}});this.pa.push([q,372]);this.m=q;this.H=H;this.pr=[0,1,2,3].map(()=>r()*16|0)},
- X(i){return 62+i*92},down(p){if(this.res||p[1]<340)return;this.sel=cl((p[0]-16)/92|0,0,3);const ok=this.sel===this.m;beep(500,.1);if(ok)this.win(2.3);else this.end(10,'다른 칸으로 갔어요',2.3)},timeout(){this.end(0,'못 골랐어요',1.8)},
- draw(){for(let i=0;i<4;i++)line(this.X(i),76,this.X(i),366,9,'#8a4b2a');this.g.forEach((c,i)=>line(this.X(c),86+this.H*(i+1),this.X(c+1),86+this.H*(i+1),9,'#8a4b2a'));for(let i=0;i<4;i++){const a=this.X(i);box(a-38,372,76,76,18,this.res&&i===this.m?'#ffe45c':this.sel===i?'#ff9fb0':'#fff',5);figure(SHAPES[this.pr[i]],a,410,0,.36)}
-  let a=this.X(this.s),b=52;if(this.res){const P=this.pa.map(q=>[this.X(q[0]),q[1]]),D=P.map((q,i)=>i?Math.hypot(q[0]-P[i-1][0],q[1]-P[i-1][1]):0),S=D.reduce((u,v)=>u+v,0);let d=S*cl(this.rt/1.5,0,1);x.beginPath();x.moveTo(...P[0]);for(let i=1;i<P.length;i++){const k=cl(d/(D[i]||1),0,1);a=P[i-1][0]+(P[i][0]-P[i-1][0])*k;b=P[i-1][1]+(P[i][1]-P[i-1][1])*k;x.lineTo(a,b);d-=D[i];if(d<=0)break}x.lineWidth=11;x.lineCap=x.lineJoin='round';x.strokeStyle='#e8354f';x.stroke();if(this.rt>1.55)pop(this.sel===this.m?'도착!':'땡!',220,80,this.rt-1.55,'#ffd23f')}else b=52+Math.sin(this.t*6)*4;oval(a,b,24,23,'#ff8fb1',4);eyes(a,b-3,8,3.5);smile(a,b+3,6)}},
-
 {id:'cups',name:'야바위',verb:'공 든 컵 찾기!',goal:'눈을 떼지 마세요',bg:'#3fa08a',lim:14,nw:2,hide:1,
  init(r){const f=this.tw==='fast';this.D=f?.27:.4;const n=f?7:5;this.b=r()*3|0;this.w=[];let l=-1;for(let i=0;i<n;i++){let k;do k=r()*3|0;while(k===l);l=k;this.w.push([[0,1],[1,2],[0,2]][k])}let q=this.b;this.w.forEach(([a,b])=>q=q===a?b:q===b?a:q);this.m=q;this.T0=1.1;this.T1=1.1+n*this.D+.1},
  pos(){const t=this.t-this.T0,s=[0,1,2];let i=0;for(;i<this.w.length&&t>=(i+1)*this.D;i++){const[a,b]=this.w[i];[s[a],s[b]]=[s[b],s[a]]}const o=[];s.forEach((c,k)=>o[c]=[80+k*120,0]);if(t>0&&i<this.w.length){const[a,b]=this.w[i],k=(t-i*this.D)/this.D,e=k*k*(3-2*k),A=80+a*120,B=80+b*120;o[s[a]]=[A+(B-A)*e,Math.sin(e*PI)*34];o[s[b]]=[B+(A-B)*e,-Math.sin(e*PI)*34]}return o},
@@ -422,7 +416,6 @@ size:{A:()=>2.6,B:()=>13,lo:40,pen:g=>g.bad*15},
 gone:{A:()=>.9,B:()=>7,lo:55,clk:g=>g.t-g.sh-.6},
 mix:{A:()=>1.7,B:()=>10,lo:45,pen:g=>g.bad*20},
 shadow:{A:()=>1.2,B:()=>9,lo:40,pen:g=>g.bad*25},
-ladder:{A:()=>2,B:()=>12,lo:45},
 cups:{A:()=>.7,B:()=>6,lo:60,clk:g=>g.t-g.T1},
 heavy:{A:()=>1.5,B:()=>9,lo:45},
 stars:{A:g=>g.tw==='mess'?3.8:2.2,B:()=>14,lo:45},
@@ -437,7 +430,7 @@ GAMES.find(v=>v.id==='mugung').now=function(){return Math.round(cl(100-Math.max(
 function bits(g,dt){g.bits=g.bits.filter(p=>(p.t+=dt)<p.l);for(const p of g.bits){const k=p.t/p.l;x.globalAlpha=1-k;if(p.ring){x.lineWidth=14*(1-k)+1;x.strokeStyle=p.c;x.beginPath();x.arc(p.x,p.y,20+p.r*k*1.6,0,T);x.stroke()}else circ(p.x+p.u*p.t,p.y+p.v*p.t+330*p.t*p.t,p.r*(1-k*.6),p.c)}x.globalAlpha=1}
 
 // ───────── 변주: 두 번째 만남부터 규칙이 조금씩 바뀜. 값은 팝업에 보이는 한 줄
-const TW={half:{move:'그림이 왔다 갔다 해요',spin:'그림이 빙글빙글 돌아요'},seal:{move:'그림이 흔들흔들 움직여요'},pour:{fast:'콸콸! 아주 빨리 나와요',drip:'찔끔찔끔 끊겨 나와요'},time:{half:'0.5초까지 맞춰야 해요',lie:'시계가 거짓말을 해요'},round:{tri:'이번엔 세모를 그려요',sq:'이번엔 네모를 그려요'},croc:{close:'벌린 입을 다물려요',auto:'입이 저절로 움직여요'},count:{walk:'병아리가 돌아다녀요',mix:'파란 새는 빼고 세요'},noodle:{tilt:'국수가 비스듬해요'},burger:{jerk:'재료가 갈팡질팡해요',cloud:'구름이 가운데를 가려요'},cham:{light:'색 말고 밝기를 맞춰요'},worm:{end:'꽃은 맨 마지막에 먹어요'},odd:{wob:'다들 춤추고 있어요'},frog:{back:'노래를 거꾸로 눌러요',fast:'노래가 빨라졌어요'},coin:{no100:'100원이 다 떨어졌어요',no50:'50원이 다 떨어졌어요'},mirror:{tilt:'나비가 기울어 날아요'},land:{heavy:'힘센 별! 훅 떨어져요',soft:'가벼운 별! 둥실 떠요'},puff:{poker:'풍선이 겁먹은 티를 안 내요',quick:'순식간에 부풀어요'},mugung:{trick:'술래가 속임수를 써요',quick:'술래가 자주 돌아봐요'},pair:{swap:'카드 두 장이 자리를 바꿔요',more:'카드가 16장으로 늘었어요'},wire:{slim:'길이 좁아졌어요',night:'밤이라 앞이 안 보여요'},spin:{auto:'원이 저절로 돌아요'},size:{desc:'큰 것부터 눌러요',swim:'물고기가 헤엄쳐요'},gone:{new:'새로 온 친구를 찾아요'},lamp:{diag:'대각선 칸이 같이 바뀌어요'},park:{ice:'빙판이라 미끄러져요'},mix:{shuf:'물감 자리가 바뀌었어요'},shadow:{turn:'그림자가 빙글빙글 돌아요'},dodge:{fast:'돌이 더 빨라졌어요'},ladder:{long:'사다리가 길어졌어요'},cups:{fast:'손이 더 빨라졌어요'},heavy:{light:'제일 가벼운 걸 골라요'},stars:{mess:'번호가 뒤죽박죽이에요'},fit:{big:'빈칸이 더 커졌어요'},sort:{flip:'중간에 자리가 바뀌어요'}};
+const TW={half:{move:'그림이 왔다 갔다 해요',spin:'그림이 빙글빙글 돌아요'},seal:{move:'그림이 흔들흔들 움직여요'},pour:{fast:'콸콸! 아주 빨리 나와요',drip:'찔끔찔끔 끊겨 나와요'},time:{half:'0.5초까지 맞춰야 해요',lie:'시계가 거짓말을 해요'},round:{tri:'이번엔 세모를 그려요',sq:'이번엔 네모를 그려요'},croc:{close:'벌린 입을 다물려요',auto:'입이 저절로 움직여요'},count:{walk:'병아리가 돌아다녀요',mix:'파란 새는 빼고 세요'},noodle:{tilt:'국수가 비스듬해요'},burger:{jerk:'재료가 갈팡질팡해요',cloud:'구름이 가운데를 가려요'},cham:{light:'색 말고 밝기를 맞춰요'},worm:{end:'꽃은 맨 마지막에 먹어요'},odd:{wob:'다들 춤추고 있어요'},frog:{back:'노래를 거꾸로 눌러요',fast:'노래가 빨라졌어요'},coin:{no100:'100원이 다 떨어졌어요',no50:'50원이 다 떨어졌어요'},mirror:{tilt:'나비가 기울어 날아요'},land:{heavy:'힘센 별! 훅 떨어져요',soft:'가벼운 별! 둥실 떠요'},puff:{poker:'풍선이 겁먹은 티를 안 내요',quick:'순식간에 부풀어요'},mugung:{trick:'술래가 속임수를 써요',quick:'술래가 자주 돌아봐요'},pair:{swap:'카드 두 장이 자리를 바꿔요',more:'카드가 16장으로 늘었어요'},wire:{slim:'길이 좁아졌어요',night:'밤이라 앞이 안 보여요'},spin:{auto:'원이 저절로 돌아요'},size:{desc:'큰 것부터 눌러요',swim:'물고기가 헤엄쳐요'},gone:{new:'새로 온 친구를 찾아요'},lamp:{diag:'대각선 칸이 같이 바뀌어요'},park:{ice:'빙판이라 미끄러져요'},mix:{shuf:'물감 자리가 바뀌었어요'},shadow:{turn:'그림자가 빙글빙글 돌아요'},dodge:{fast:'돌이 더 빨라졌어요'},cups:{fast:'손이 더 빨라졌어요'},heavy:{light:'제일 가벼운 걸 골라요'},stars:{mess:'번호가 뒤죽박죽이에요'},fit:{big:'빈칸이 더 커졌어요'},sort:{flip:'중간에 자리가 바뀌어요'}};
 let lastTw={};try{lastTw=JSON.parse(localStorage.getItem('bite:tw'))||{}}catch{}
 // 처음엔 기본, 다음부터는 변주가 더 자주 나오고 직전과 같은 건 피함
 function twist(id){const n=seen[id]||0;let o=['',...Object.keys(TW[id]||{})];if(!n||o.length<2)return'';const l=lastTw[id]??'';if(o.length>2||l)o=o.filter(v=>v!==l||(v===''&&o.length<3&&l!==''));else if(Math.random()<.7)o=o.slice(1);const v=o[Math.random()*o.length|0];lastTw[id]=v;put('tw',JSON.stringify(lastTw));return v}
@@ -447,7 +440,7 @@ const shade=(h,d)=>{const n=parseInt(h.slice(1),16),R=(n>>16)/255,G=(n>>8&255)/2
 
 // ───────── 시범: 게임을 작은 화면에 하나 더 띄우고 손가락이 대신 플레이함
 // 명령: ['go',x,y,초,일정속도] ['down'] ['up'] ['wait',초] ['till',조건]
-const CAP={park:'꾹 눌러 출발하고, 떼면 멈춰요',mix:'두 색을 골라 같은 색을 만들어요',shadow:'누구 그림자인지 골라요',dodge:'날아다니며 별은 먹고 돌은 피해요',ladder:'어느 칸으로 내려갈지 골라요',cups:'공이 든 컵을 끝까지 따라가요',heavy:'기운 쪽이 더 무거워요',stars:'1번부터 손을 떼지 말고 이어요',fit:'빈칸과 모양이 같은 조각을 골라요',sort:'같은 그림 쪽을 빠르게 눌러요',half:'손가락으로 쓱 그어요',jelly:'밀면 끝까지 미끄러져요',seal:'무게 중심 밑으로 끌고 손을 떼요',pour:'꾹 누르다 점선에서 떼요',time:'속으로 세다가 그때 눌러요',round:'한 번에 크게 한 바퀴',croc:'위턱을 잡고 벌려요',count:'잠깐 보고 몇 마리인지 골라요',noodle:'위에 걸린 국수만큼 당겨요',burger:'빵 위에 왔을 때 눌러요',cham:'좌우로 끌면 색이 바뀌어요',worm:'손을 떼지 말고 모든 잎을 지나요',odd:'혼자 다르게 생긴 양을 눌러요',frog:'노래한 순서대로 눌러요',coin:'동전을 눌러 금액을 맞춰요',mirror:'반대쪽 날개 같은 자리를 눌러요',land:'누르면 느려져요. 살살 내려요',puff:'꾹 눌러 불고 터지기 전에 떼요',mugung:'누르면 걷고, 돌아보면 떼요',pair:'외웠다가 같은 그림을 골라요',wire:'벌을 끌어 길 안으로만 가요',spin:'가운데 원을 돌려 그림을 이어요',size:'작은 물고기부터 차례로 눌러요',gone:'없어진 그림을 골라요',lamp:'누르면 옆 칸 불도 같이 바뀌어요',pipe:'관을 눌러 돌려서 물길을 이어요'};
+const CAP={park:'꾹 눌러 출발하고, 떼면 멈춰요',mix:'두 색을 골라 같은 색을 만들어요',shadow:'누구 그림자인지 골라요',dodge:'날아다니며 별은 먹고 돌은 피해요',cups:'공이 든 컵을 끝까지 따라가요',heavy:'기운 쪽이 더 무거워요',stars:'1번부터 손을 떼지 말고 이어요',fit:'빈칸과 모양이 같은 조각을 골라요',sort:'같은 그림 쪽을 빠르게 눌러요',half:'손가락으로 쓱 그어요',jelly:'밀면 끝까지 미끄러져요',seal:'무게 중심 밑으로 끌고 손을 떼요',pour:'꾹 누르다 점선에서 떼요',time:'속으로 세다가 그때 눌러요',round:'한 번에 크게 한 바퀴',croc:'위턱을 잡고 벌려요',count:'잠깐 보고 몇 마리인지 골라요',noodle:'위에 걸린 국수만큼 당겨요',burger:'빵 위에 왔을 때 눌러요',cham:'좌우로 끌면 색이 바뀌어요',worm:'손을 떼지 말고 모든 잎을 지나요',odd:'혼자 다르게 생긴 양을 눌러요',frog:'노래한 순서대로 눌러요',coin:'동전을 눌러 금액을 맞춰요',mirror:'반대쪽 날개 같은 자리를 눌러요',land:'누르면 느려져요. 살살 내려요',puff:'꾹 눌러 불고 터지기 전에 떼요',mugung:'누르면 걷고, 돌아보면 떼요',pair:'외웠다가 같은 그림을 골라요',wire:'벌을 끌어 길 안으로만 가요',spin:'가운데 원을 돌려 그림을 이어요',size:'작은 물고기부터 차례로 눌러요',gone:'없어진 그림을 골라요',lamp:'누르면 옆 칸 불도 같이 바뀌어요',pipe:'관을 눌러 돌려서 물길을 이어요'};
 function*hit(a,b,s=.32){yield['go',a,b,s];yield['down'];yield['wait',.1];yield['up'];yield['wait',.1]}
 function*pull(a,b,c,d,s=.9){yield['go',a,b,.35];yield['wait',.15];yield['down'];yield['go',c,d,s];yield['wait',.2];yield['up']}
 const DEMO={
@@ -457,7 +450,6 @@ const DEMO={
 *dodge(d){const S=d.it.filter(f=>f.s),P=[[0,200,400],...S.map(f=>[f.t+.75,f.x,f.y]),[9,200,400]],at=t=>{let i=1;while(i<P.length-1&&t>P[i][0])i++;const[a,b]=[P[i-1],P[i]],k=cl((t-a[0])/(b[0]-a[0]),0,1),e=k*k*(3-2*k);return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e]};
  d.it=d.it.filter(f=>{if(f.s)return true;for(let n=0;n<40;n++){let ok=true;for(let t=f.t;t<Math.min(9,f.t+520/f.v)&&ok;t+=.03){const[a,b]=at(t);ok=Math.hypot(a-f.x,b-((t-f.t)*f.v-30))>f.r+30}if(ok)return true;f.x=30+Math.random()*340}return false});
  yield['go',215,425,.1];yield['down'];for(;;){const[a,b]=at(d.t+.05);yield['go',a+15,b+25,.05,1]}},
-*ladder(d){yield['wait',.9];yield*hit(d.X(d.m),415,.6)},
 *cups(d){yield['till',()=>d.t>d.T1+.1];yield*hit(80+d.m*120,300,.4)},
 *heavy(d){yield['wait',.8];yield*hit(72+d.o.indexOf(d.m)*127,405,.6)},
 *stars(d){yield['go',...d.p[0],.4];yield['down'];for(const q of d.p.slice(1))yield['go',...q,.24];yield['up']},
@@ -543,7 +535,7 @@ $('share').onclick=async()=>{if(!mode)send('/shares',{total});const m=run.length
  try{await navigator.clipboard.writeText(t+'\n'+LINK);$('share').textContent='링크 복사됨!'}catch{$('out').textContent=t+'\n'+LINK}};
 // 후원 관심 확인용: 결제는 없고 누른 횟수만 셈
 $('tip').onclick=()=>{send('/tips',{total});[659,784,1047].forEach((f,i)=>beep(f,.25,.12,i*.1));$('thx').hidden=false;$('ok').focus({preventScroll:true})};
-$('ok').onclick=()=>{$('thx').hidden=true;begin(mode)};$('thx').onclick=e=>{if(e.target===$('thx'))$('thx').hidden=true};addEventListener('keydown',e=>{if(e.key==='Escape')$('thx').hidden=true});
+$('ok').onclick=()=>{$('thx').hidden=true;$('tip').focus({preventScroll:true})};$('thx').onclick=e=>{if(e.target===$('thx'))$('thx').hidden=true};addEventListener('keydown',e=>{if(e.key==='Escape')$('thx').hidden=true});
 let go=0;// 처음 보는 게임은 시범을 잠깐이라도 보게 하고 시작
 const lock=()=>g.t||seen[g.id]?.3:1.6,help=()=>{if(ph!=='play')return;ph='intro';pt=0;go=0;demoStart();paint()};const press=()=>{if(ph==='intro'&&pt>lock()&&!go){go=.001;beep(660,.08)}};
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;requestAnimationFrame(frame);if(cv.hidden)return;pt+=dt;const w=Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,2.5));const ch=Math.round(w*g.H/400),mid=g.H/2;if(cv.width!==w||cv.height!==ch){cv.width=w;cv.height=ch}x.setTransform(w/400,0,0,w/400,0,0);x.globalAlpha=1;x.fillStyle=g.bg;x.fillRect(0,0,W,g.H);
