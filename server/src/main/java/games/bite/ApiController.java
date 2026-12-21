@@ -22,7 +22,7 @@ public class ApiController {
     static final Set<String> GAMES = Set.of(
             "half", "jelly", "seal", "pour", "time", "round", "croc", "count", "noodle", "burger", "cham", "worm",
             "odd", "frog", "coin", "mirror", "land", "puff", "mugung", "pair", "wire", "spin", "size", "gone",
-            "lamp", "pipe");
+            "lamp", "pipe", "park", "mix", "shadow", "dodge", "ladder", "cups", "heavy", "stars", "fit", "sort");
     private static final Set<String> MODES = Set.of("run", "pick");
     private static final Pattern PLAYER = Pattern.compile("[0-9a-f-]{36}");
 

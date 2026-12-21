@@ -13,7 +13,7 @@ Java 17 이상과 [Tailscale](https://tailscale.com)이 필요합니다. 로그�
 
 - 현황: `http://localhost:8787/admin` (이 컴퓨터에서만 열림)
 - 기록과 로그: `~/Library/Application Support/bite-server/`
-- 갱신: `cd ~/bite-games && git pull && server/install-mac.sh`
+- 갱신: `~/bite-games/server/update.sh`
 - 공개 중지: `tailscale funnel --https=443 off`
 - 서버 중지: `launchctl bootout gui/$(id -u)/games.bite.server`
 
