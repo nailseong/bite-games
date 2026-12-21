@@ -91,6 +91,24 @@ class BiteApplicationTests {
         assertThat(loves("jelly")).isZero();
     }
 
+    @Test
+    void 좋아요는_플레이마다_점수와_함께_남고_취소할_수_있다() throws Exception {
+        String body = "{\"player\":\"" + UUID.randomUUID() + "\",\"pid\":\"%s\",\"ver\":2,\"game\":\"fit\","
+                + "\"score\":%s,\"mode\":\"run\",\"twist\":\"%s\",\"src\":\"score\",\"on\":%s}";
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        post("7.7.7.1", "/api/plays", play("fit", 40));
+        assertThat(post("7.7.7.1", "/api/likes", body.formatted(first, 40, "", true)).statusCode()).isEqualTo(204);
+        post("7.7.7.1", "/api/likes", body.formatted(first, 40, "", true));
+        post("7.7.7.1", "/api/likes", body.formatted(second, 91, "more", true));
+        assertThat(loves("fit")).isEqualTo(2);
+        assertThat(get("/admin").body()).contains("<td>빈칸 조각<td>2<td>66점<td>").contains("<td>91점<td>more<td>게임 직후");
+        post("7.7.7.1", "/api/likes", body.formatted(second, 91, "more", false));
+        assertThat(loves("fit")).isEqualTo(1);
+        assertThat(post("7.7.7.1", "/api/likes", body.formatted(second, 91, "<b>", true)).statusCode()).isEqualTo(400);
+        assertThat(post("7.7.7.1", "/api/likes", body.formatted("x", 91, "", true)).statusCode()).isEqualTo(400);
+    }
+
     private long loves(String game) {
         return store.games().stream().filter(g -> game.equals(g.get("game")))
                 .mapToLong(g -> ((Number) g.get("loves")).longValue()).sum();

@@ -58,6 +58,8 @@ public class ApiController {
             Map.entry("fit", "빈칸 조각"),
             Map.entry("sort", "착착 분류"));
     private static final Set<String> MODES = Set.of("run", "pick");
+    private static final Set<String> SCREENS = Set.of("score", "final");
+    private static final Pattern TWIST = Pattern.compile("[a-z0-9]{0,16}");
     private static final Pattern PLAYER = Pattern.compile("[0-9a-f-]{36}");
 
     private final ScoreStore store;
@@ -71,6 +73,10 @@ public class ApiController {
     public record Run(String player, Integer ver, Integer total) {}
 
     public record Love(String player, String game, Boolean on) {}
+
+    /** 플레이 하나에 누른 좋아요. src는 누른 화면(score: 점수 팝업, final: 마지막 화면). */
+    public record Like(String player, String pid, Integer ver, String game, Integer score, String mode, String twist,
+                       String src, Boolean on) {}
 
     public record Share(String player, Integer total) {}
 
@@ -97,6 +103,16 @@ public class ApiController {
     public void love(@RequestBody Love l) {
         check(player(l.player()) && game(l.game()) && l.on() != null);
         store.setLove(l.player(), l.game(), l.on());
+    }
+
+    @PostMapping("/likes")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void like(@RequestBody Like l) {
+        check(player(l.player()) && player(l.pid()) && between(l.ver(), 1, 1000) && game(l.game())
+                && between(l.score(), 0, 100) && l.mode() != null && MODES.contains(l.mode())
+                && l.twist() != null && TWIST.matcher(l.twist()).matches()
+                && l.src() != null && SCREENS.contains(l.src()) && l.on() != null);
+        store.setLike(l);
     }
 
     @PostMapping("/shares")

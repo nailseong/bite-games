@@ -31,6 +31,12 @@ public class ScoreStore {
                 CREATE TABLE IF NOT EXISTS loves (
                   player TEXT NOT NULL, game TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (player, game))""",
                 """
+                CREATE TABLE IF NOT EXISTS likes (
+                  pid TEXT PRIMARY KEY, at TEXT NOT NULL, player TEXT NOT NULL, ver INTEGER NOT NULL,
+                  game TEXT NOT NULL, score INTEGER NOT NULL, mode TEXT NOT NULL, twist TEXT NOT NULL,
+                  src TEXT NOT NULL)""",
+                "CREATE INDEX IF NOT EXISTS likes_game ON likes (game)",
+                """
                 CREATE TABLE IF NOT EXISTS shares (
                   id INTEGER PRIMARY KEY, at TEXT NOT NULL, player TEXT NOT NULL, total INTEGER NOT NULL)""",
                 """
@@ -56,6 +62,26 @@ public class ScoreStore {
         return rank(n, better);
     }
 
+    /** 한 번 플레이할 때마다 하나씩. pid는 그 플레이의 번호라 두 번 눌러도 하나로 센다. */
+    public void setLike(ApiController.Like l) {
+        if (l.on()) {
+            jdbc.sql("""
+                    INSERT INTO likes (pid, at, player, ver, game, score, mode, twist, src)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""")
+                    .params(l.pid(), now(), l.player(), l.ver(), l.game(), l.score(), l.mode(), l.twist(), l.src())
+                    .update();
+        } else {
+            jdbc.sql("DELETE FROM likes WHERE pid = ? AND player = ?").params(l.pid(), l.player()).update();
+        }
+    }
+
+    public List<Map<String, Object>> recentLikes() {
+        return jdbc.sql("""
+                SELECT strftime('%m-%d %H:%M', at, 'localtime') AS at, game, score, twist, src
+                FROM likes ORDER BY likes.at DESC LIMIT 30""").query().listOfRows();
+    }
+
+    /** 예전 버전의 게임별 재밌음. 아직 새로고침하지 않은 화면에서 온다. */
     public void setLove(String player, String game, boolean on) {
         if (on) {
             jdbc.sql("INSERT INTO loves (player, game, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
@@ -87,7 +113,9 @@ public class ScoreStore {
         return jdbc.sql("""
                 SELECT p.game AS game, count(*) AS plays, count(DISTINCT p.player) AS players,
                        round(avg(p.score)) AS avg_score, round(100.0 * sum(p.score = 100) / count(*)) AS perfect,
-                       (SELECT count(*) FROM loves l WHERE l.game = p.game) AS loves
+                       (SELECT count(*) FROM loves l WHERE l.game = p.game)
+                         + (SELECT count(*) FROM likes k WHERE k.game = p.game) AS loves,
+                       (SELECT round(avg(k.score)) FROM likes k WHERE k.game = p.game) AS liked_score
                 FROM plays p GROUP BY p.game ORDER BY loves DESC, plays DESC""").query().listOfRows();
     }
 

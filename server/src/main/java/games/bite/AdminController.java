@@ -20,10 +20,14 @@ public class AdminController {
         Map<String, Object> s = store.summary();
         StringBuilder rows = new StringBuilder();
         for (Map<String, Object> g : store.games()) {
-            rows.append("<tr><td>%s<td>%s<td>%s<td>%s<td>%s<td>%s%%".formatted(
-                    ApiController.GAMES.getOrDefault((String) g.get("game"), "이름 없음"),
-                    g.get("loves"), g.get("plays"), g.get("players"),
-                    whole(g.get("avg_score")), whole(g.get("perfect"))));
+            rows.append("<tr><td>%s<td>%s<td>%s<td>%s<td>%s<td>%s<td>%s%%".formatted(
+                    name(g), g.get("loves"), points(g.get("liked_score")), whole(g.get("avg_score")),
+                    g.get("plays"), g.get("players"), whole(g.get("perfect"))));
+        }
+        StringBuilder likes = new StringBuilder();
+        for (Map<String, Object> l : store.recentLikes()) {
+            likes.append("<tr><td>%s<td>%s<td>%s<td>%s<td>%s".formatted(l.get("at"), name(l), points(l.get("score")),
+                    l.get("twist"), "score".equals(l.get("src")) ? "게임 직후" : "마지막 화면"));
         }
         return """
                 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -34,9 +38,19 @@ public class AdminController {
                 <h1>한입 게임 현황</h1>
                 <p>사람 %s명 · 게임 %s번 · 완주 %s판 · 평균 총점 %s점 · 공유 %s번</p>
                 <p>후원 버튼: 완주한 %s명 중 %s명이 누름 (모두 %s번)</p>
-                <table><tr><th>게임<th>좋아요<th>플레이<th>사람<th>평균<th>100점 비율%s</table>"""
+                <table><tr><th>게임<th>좋아요<th>좋아요 때 평균<th>전체 평균<th>플레이<th>사람<th>100점 비율%s</table>
+                <h2>최근 좋아요</h2>
+                <table><tr><th>언제<th>게임<th>점수<th>변주<th>누른 곳%s</table>"""
                 .formatted(s.get("players"), s.get("plays"), s.get("runs"), whole(s.get("avg_total")),
-                        s.get("shares"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows);
+                        s.get("shares"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes);
+    }
+
+    private static String name(Map<String, Object> row) {
+        return ApiController.GAMES.getOrDefault((String) row.get("game"), "이름 없음");
+    }
+
+    private static String points(Object v) {
+        return v == null ? "–" : whole(v) + "점";
     }
 
     private static long whole(Object v) {
