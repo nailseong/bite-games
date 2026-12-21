@@ -1,0 +1,108 @@
+package games.bite;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {"bite.db=build/test-${random.uuid}.db", "bite.rate-per-minute=60"})
+class BiteApplicationTests {
+
+    private static final String ORIGIN = "https://nailseong.github.io";
+
+    @Value("${local.server.port}")
+    int port;
+
+    @Autowired
+    ScoreStore store;
+
+    private final HttpClient http = HttpClient.newHttpClient();
+
+    /** ip마다 요청 한도가 따로라 테스트끼리 섞이지 않게 다른 주소를 쓴다. */
+    private HttpResponse<String> post(String ip, String path, String body) throws Exception {
+        return http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .header("Content-Type", "application/json").header("Origin", ORIGIN).header("X-Forwarded-For", ip)
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private HttpResponse<String> get(String path, String... headers) throws Exception {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path));
+        if (headers.length > 0) {
+            b.headers(headers);
+        }
+        return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static String play(String game, Object score) {
+        return "{\"player\":\"%s\",\"ver\":1,\"game\":\"%s\",\"score\":%s,\"mode\":\"run\"}"
+                .formatted(UUID.randomUUID(), game, score);
+    }
+
+    @Test
+    void 기록이_서른_개가_되면_상위_퍼센트를_준다() throws Exception {
+        for (int i = 1; i <= 29; i++) {
+            assertThat(post("1.1.1.1", "/api/plays", play("half", i)).body()).contains("\"top\":null");
+        }
+        HttpResponse<String> best = post("1.1.1.1", "/api/plays", play("half", 90));
+        assertThat(best.statusCode()).isEqualTo(200);
+        assertThat(best.body()).contains("\"n\":30").contains("\"top\":4");
+        assertThat(best.headers().firstValue("Access-Control-Allow-Origin")).contains(ORIGIN);
+        assertThat(post("1.1.1.1", "/api/plays", play("half", 0)).body()).contains("\"top\":100");
+    }
+
+    @Test
+    void 이상한_값은_거절한다() throws Exception {
+        assertThat(post("2.2.2.2", "/api/plays", play("half", 101)).statusCode()).isEqualTo(400);
+        assertThat(post("2.2.2.2", "/api/plays", play("<script>", 50)).statusCode()).isEqualTo(400);
+        assertThat(post("2.2.2.2", "/api/plays", "{}").statusCode()).isEqualTo(400);
+        assertThat(post("2.2.2.2", "/api/plays", "x").statusCode()).isEqualTo(400);
+        assertThat(post("2.2.2.2", "/api/plays", " ".repeat(2000)).statusCode()).isEqualTo(413);
+    }
+
+    @Test
+    void 너무_자주_보내면_막는다() throws Exception {
+        for (int i = 0; i < 60; i++) {
+            post("3.3.3.3", "/api/shares", "{}");
+        }
+        assertThat(post("3.3.3.3", "/api/shares", "{}").statusCode()).isEqualTo(429);
+        assertThat(post("4.4.4.4", "/api/shares", "{}").statusCode()).isEqualTo(400);
+    }
+
+    @Test
+    void 재밌음은_한_사람이_한_번만_세고_취소할_수_있다() throws Exception {
+        String player = UUID.randomUUID().toString();
+        String body = "{\"player\":\"" + player + "\",\"game\":\"jelly\",\"on\":%s}";
+        post("5.5.5.5", "/api/plays", play("jelly", 70));
+        post("5.5.5.5", "/api/loves", body.formatted(true));
+        assertThat(post("5.5.5.5", "/api/loves", body.formatted(true)).statusCode()).isEqualTo(204);
+        assertThat(loves("jelly")).isEqualTo(1);
+        post("5.5.5.5", "/api/loves", body.formatted(false));
+        assertThat(loves("jelly")).isZero();
+    }
+
+    private long loves(String game) {
+        return store.games().stream().filter(g -> game.equals(g.get("game")))
+                .mapToLong(g -> ((Number) g.get("loves")).longValue()).sum();
+    }
+
+    @Test
+    void 완주와_공유가_현황에_보이고_현황은_밖에서_안_열린다() throws Exception {
+        String player = UUID.randomUUID().toString();
+        assertThat(post("6.6.6.6", "/api/runs", "{\"player\":\"" + player + "\",\"ver\":1,\"total\":640}").body())
+                .contains("\"n\":1").contains("\"top\":null");
+        post("6.6.6.6", "/api/shares", "{\"player\":\"" + player + "\",\"total\":640}");
+        HttpResponse<String> admin = get("/admin");
+        assertThat(admin.statusCode()).isEqualTo(200);
+        assertThat(admin.body()).contains("완주 1판").contains("평균 총점 640점").contains("공유 1번");
+        assertThat(get("/admin", "X-Forwarded-For", "7.7.7.7").statusCode()).isEqualTo(404);
+        assertThat(get("/api/health", "X-Forwarded-For", "7.7.7.7").body()).contains("true");
+    }
+}

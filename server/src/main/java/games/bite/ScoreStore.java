@@ -1,0 +1,98 @@
+package games.bite;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class ScoreStore {
+
+    private final JdbcClient jdbc;
+    private final int minSamples;
+
+    public ScoreStore(JdbcClient jdbc, @Value("${bite.min-samples}") int minSamples) {
+        this.jdbc = jdbc;
+        this.minSamples = minSamples;
+        for (String ddl : List.of(
+                """
+                CREATE TABLE IF NOT EXISTS plays (
+                  id INTEGER PRIMARY KEY, at TEXT NOT NULL, ver INTEGER NOT NULL, player TEXT NOT NULL,
+                  game TEXT NOT NULL, score INTEGER NOT NULL, mode TEXT NOT NULL)""",
+                "CREATE INDEX IF NOT EXISTS plays_rank ON plays (ver, game, score)",
+                """
+                CREATE TABLE IF NOT EXISTS runs (
+                  id INTEGER PRIMARY KEY, at TEXT NOT NULL, ver INTEGER NOT NULL, player TEXT NOT NULL,
+                  total INTEGER NOT NULL)""",
+                "CREATE INDEX IF NOT EXISTS runs_rank ON runs (ver, total)",
+                """
+                CREATE TABLE IF NOT EXISTS loves (
+                  player TEXT NOT NULL, game TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (player, game))""",
+                """
+                CREATE TABLE IF NOT EXISTS shares (
+                  id INTEGER PRIMARY KEY, at TEXT NOT NULL, player TEXT NOT NULL, total INTEGER NOT NULL)""")) {
+            jdbc.sql(ddl).update();
+        }
+    }
+
+    public Rank addPlay(int ver, String player, String game, int score, String mode) {
+        jdbc.sql("INSERT INTO plays (at, ver, player, game, score, mode) VALUES (?, ?, ?, ?, ?, ?)")
+                .params(now(), ver, player, game, score, mode).update();
+        int n = count("SELECT count(*) FROM plays WHERE ver = ? AND game = ?", ver, game);
+        int better = count("SELECT count(*) FROM plays WHERE ver = ? AND game = ? AND score > ?", ver, game, score);
+        return rank(n, better);
+    }
+
+    public Rank addRun(int ver, String player, int total) {
+        jdbc.sql("INSERT INTO runs (at, ver, player, total) VALUES (?, ?, ?, ?)")
+                .params(now(), ver, player, total).update();
+        int n = count("SELECT count(*) FROM runs WHERE ver = ?", ver);
+        int better = count("SELECT count(*) FROM runs WHERE ver = ? AND total > ?", ver, total);
+        return rank(n, better);
+    }
+
+    public void setLove(String player, String game, boolean on) {
+        if (on) {
+            jdbc.sql("INSERT INTO loves (player, game, at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
+                    .params(player, game, now()).update();
+        } else {
+            jdbc.sql("DELETE FROM loves WHERE player = ? AND game = ?").params(player, game).update();
+        }
+    }
+
+    public void addShare(String player, int total) {
+        jdbc.sql("INSERT INTO shares (at, player, total) VALUES (?, ?, ?)").params(now(), player, total).update();
+    }
+
+    public Map<String, Object> summary() {
+        return jdbc.sql("""
+                SELECT (SELECT count(DISTINCT player) FROM plays) AS players, (SELECT count(*) FROM plays) AS plays,
+                       (SELECT count(*) FROM runs) AS runs, (SELECT count(*) FROM shares) AS shares,
+                       (SELECT coalesce(round(avg(total)), 0) FROM runs) AS avg_total""").query().singleRow();
+    }
+
+    public List<Map<String, Object>> games() {
+        return jdbc.sql("""
+                SELECT p.game AS game, count(*) AS plays, count(DISTINCT p.player) AS players,
+                       round(avg(p.score)) AS avg_score, round(100.0 * sum(p.score = 100) / count(*)) AS perfect,
+                       (SELECT count(*) FROM loves l WHERE l.game = p.game) AS loves
+                FROM plays p GROUP BY p.game ORDER BY loves DESC, plays DESC""").query().listOfRows();
+    }
+
+    /** 나보다 잘한 기록 바로 다음 자리가 전체에서 몇 %인지. 기록이 적으면 top은 null. */
+    Rank rank(int n, int better) {
+        return new Rank(n, n < minSamples ? null : Math.max(1, (int) Math.ceil(100.0 * (better + 1) / n)));
+    }
+
+    private int count(String sql, Object... params) {
+        return jdbc.sql(sql).params(params).query(Integer.class).single();
+    }
+
+    private static String now() {
+        return Instant.now().toString();
+    }
+
+    public record Rank(int n, Integer top) {}
+}
