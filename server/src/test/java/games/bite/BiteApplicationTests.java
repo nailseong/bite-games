@@ -92,21 +92,30 @@ class BiteApplicationTests {
     }
 
     @Test
-    void 좋아요는_플레이마다_점수와_함께_남고_취소할_수_있다() throws Exception {
+    void 평가는_플레이마다_점수와_함께_남고_바꾸거나_취소할_수_있다() throws Exception {
         String body = "{\"player\":\"" + UUID.randomUUID() + "\",\"pid\":\"%s\",\"ver\":2,\"game\":\"fit\","
-                + "\"score\":%s,\"mode\":\"run\",\"twist\":\"%s\",\"src\":\"score\",\"on\":%s}";
+                + "\"score\":%s,\"mode\":\"run\",\"twist\":\"%s\",\"src\":\"score\",%s}";
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();
         post("7.7.7.1", "/api/plays", play("fit", 40));
-        assertThat(post("7.7.7.1", "/api/likes", body.formatted(first, 40, "", true)).statusCode()).isEqualTo(204);
-        post("7.7.7.1", "/api/likes", body.formatted(first, 40, "", true));
-        post("7.7.7.1", "/api/likes", body.formatted(second, 91, "more", true));
+        assertThat(post("7.7.7.1", "/api/likes", body.formatted(first, 40, "", "\"on\":true")).statusCode())
+                .isEqualTo(204);
+        post("7.7.7.1", "/api/likes", body.formatted(first, 40, "", "\"rate\":1"));
+        post("7.7.7.1", "/api/likes", body.formatted(second, 91, "more", "\"rate\":1"));
         assertThat(loves("fit")).isEqualTo(2);
-        assertThat(get("/admin").body()).contains("<td>빈칸 조각<td>2<td>66점<td>").contains("<td>91점<td>more<td>게임 직후");
-        post("7.7.7.1", "/api/likes", body.formatted(second, 91, "more", false));
-        assertThat(loves("fit")).isEqualTo(1);
-        assertThat(post("7.7.7.1", "/api/likes", body.formatted(second, 91, "<b>", true)).statusCode()).isEqualTo(400);
-        assertThat(post("7.7.7.1", "/api/likes", body.formatted("x", 91, "", true)).statusCode()).isEqualTo(400);
+        assertThat(get("/admin").body()).contains("<td>빈칸 조각<td>2<td>66점<td>0<td>–<td>40<td>1<td>1<td>0%");
+        post("7.7.7.1", "/api/likes", body.formatted(second, 91, "more", "\"rate\":-1"));
+        assertThat(get("/admin").body()).contains("<td>빈칸 조각<td>1<td>40점<td>1<td>91점<td>")
+                .contains("<td>91점<td>more<td>👎");
+        post("7.7.7.1", "/api/likes", body.formatted(first, 40, "", "\"rate\":0"));
+        assertThat(loves("fit")).isZero();
+        for (String bad : new String[] {"\"rate\":2", "\"src\":\"score\""}) {
+            assertThat(post("7.7.7.1", "/api/likes", body.formatted(second, 91, "", bad)).statusCode()).isEqualTo(400);
+        }
+        assertThat(post("7.7.7.1", "/api/likes", body.formatted(second, 91, "<b>", "\"rate\":1")).statusCode())
+                .isEqualTo(400);
+        assertThat(post("7.7.7.1", "/api/likes", body.formatted("x", 91, "", "\"rate\":1")).statusCode())
+                .isEqualTo(400);
     }
 
     private long loves(String game) {

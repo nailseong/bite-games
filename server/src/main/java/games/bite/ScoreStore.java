@@ -34,7 +34,7 @@ public class ScoreStore {
                 CREATE TABLE IF NOT EXISTS likes (
                   pid TEXT PRIMARY KEY, at TEXT NOT NULL, player TEXT NOT NULL, ver INTEGER NOT NULL,
                   game TEXT NOT NULL, score INTEGER NOT NULL, mode TEXT NOT NULL, twist TEXT NOT NULL,
-                  src TEXT NOT NULL)""",
+                  src TEXT NOT NULL, rate INTEGER NOT NULL DEFAULT 1)""",
                 "CREATE INDEX IF NOT EXISTS likes_game ON likes (game)",
                 """
                 CREATE TABLE IF NOT EXISTS shares (
@@ -43,6 +43,10 @@ public class ScoreStore {
                 CREATE TABLE IF NOT EXISTS tips (
                   id INTEGER PRIMARY KEY, at TEXT NOT NULL, player TEXT NOT NULL, total INTEGER NOT NULL)""")) {
             jdbc.sql(ddl).update();
+        }
+        // 싫어요가 생기기 전에 만든 표에는 rate가 없다
+        if (count("SELECT count(*) FROM pragma_table_info('likes') WHERE name = 'rate'") == 0) {
+            jdbc.sql("ALTER TABLE likes ADD COLUMN rate INTEGER NOT NULL DEFAULT 1").update();
         }
     }
 
@@ -62,13 +66,15 @@ public class ScoreStore {
         return rank(n, better);
     }
 
-    /** 한 번 플레이할 때마다 하나씩. pid는 그 플레이의 번호라 두 번 눌러도 하나로 센다. */
+    /** 플레이마다 평가 하나. pid는 그 플레이의 번호라, 다시 누르면 마지막 것으로 바뀐다. */
     public void setLike(ApiController.Like l) {
-        if (l.on()) {
+        if (l.value() != 0) {
             jdbc.sql("""
-                    INSERT INTO likes (pid, at, player, ver, game, score, mode, twist, src)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING""")
-                    .params(l.pid(), now(), l.player(), l.ver(), l.game(), l.score(), l.mode(), l.twist(), l.src())
+                    INSERT INTO likes (pid, at, player, ver, game, score, mode, twist, src, rate)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (pid) DO UPDATE SET rate = excluded.rate WHERE player = excluded.player""")
+                    .params(l.pid(), now(), l.player(), l.ver(), l.game(), l.score(), l.mode(), l.twist(), l.src(),
+                            l.value())
                     .update();
         } else {
             jdbc.sql("DELETE FROM likes WHERE pid = ? AND player = ?").params(l.pid(), l.player()).update();
@@ -77,7 +83,7 @@ public class ScoreStore {
 
     public List<Map<String, Object>> recentLikes() {
         return jdbc.sql("""
-                SELECT strftime('%m-%d %H:%M', at, 'localtime') AS at, game, score, twist, src
+                SELECT strftime('%m-%d %H:%M', at, 'localtime') AS at, game, score, twist, rate
                 FROM likes ORDER BY likes.at DESC LIMIT 30""").query().listOfRows();
     }
 
@@ -114,8 +120,10 @@ public class ScoreStore {
                 SELECT p.game AS game, count(*) AS plays, count(DISTINCT p.player) AS players,
                        round(avg(p.score)) AS avg_score, round(100.0 * sum(p.score = 100) / count(*)) AS perfect,
                        (SELECT count(*) FROM loves l WHERE l.game = p.game)
-                         + (SELECT count(*) FROM likes k WHERE k.game = p.game) AS loves,
-                       (SELECT round(avg(k.score)) FROM likes k WHERE k.game = p.game) AS liked_score
+                         + (SELECT count(*) FROM likes k WHERE k.game = p.game AND k.rate = 1) AS loves,
+                       (SELECT count(*) FROM likes k WHERE k.game = p.game AND k.rate = -1) AS dislikes,
+                       (SELECT round(avg(k.score)) FROM likes k WHERE k.game = p.game AND k.rate = 1) AS liked_score,
+                       (SELECT round(avg(k.score)) FROM likes k WHERE k.game = p.game AND k.rate = -1) AS disliked_score
                 FROM plays p GROUP BY p.game ORDER BY loves DESC, plays DESC""").query().listOfRows();
     }
 

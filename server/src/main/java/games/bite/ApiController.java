@@ -74,9 +74,17 @@ public class ApiController {
 
     public record Love(String player, String game, Boolean on) {}
 
-    /** 플레이 하나에 누른 좋아요. src는 누른 화면(score: 점수 팝업, final: 마지막 화면). */
+    /**
+     * 플레이 하나에 누른 평가. rate는 1 좋아요, -1 싫어요, 0 취소. src는 누른 화면(score: 점수 팝업, final: 마지막 화면).
+     * on은 싫어요가 없던 화면이 rate 대신 보낸다.
+     */
     public record Like(String player, String pid, Integer ver, String game, Integer score, String mode, String twist,
-                       String src, Boolean on) {}
+                       String src, Integer rate, Boolean on) {
+
+        int value() {
+            return rate != null ? rate : on ? 1 : 0;
+        }
+    }
 
     public record Share(String player, Integer total) {}
 
@@ -111,7 +119,8 @@ public class ApiController {
         check(player(l.player()) && player(l.pid()) && between(l.ver(), 1, 1000) && game(l.game())
                 && between(l.score(), 0, 100) && l.mode() != null && MODES.contains(l.mode())
                 && l.twist() != null && TWIST.matcher(l.twist()).matches()
-                && l.src() != null && SCREENS.contains(l.src()) && l.on() != null);
+                && l.src() != null && SCREENS.contains(l.src())
+                && (l.rate() == null ? l.on() != null : between(l.rate(), -1, 1)));
         store.setLike(l);
     }
 
