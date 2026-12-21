@@ -21,7 +21,8 @@ public class AdminController {
         StringBuilder rows = new StringBuilder();
         for (Map<String, Object> g : store.games()) {
             rows.append("<tr><td>%s<td>%s<td>%s<td>%s<td>%s<td>%s%%".formatted(
-                    g.get("game"), g.get("loves"), g.get("plays"), g.get("players"),
+                    ApiController.GAMES.getOrDefault((String) g.get("game"), "이름 없음"),
+                    g.get("loves"), g.get("plays"), g.get("players"),
                     whole(g.get("avg_score")), whole(g.get("perfect"))));
         }
         return """

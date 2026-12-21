@@ -19,10 +19,44 @@ import org.springframework.web.server.ResponseStatusException;
 public class ApiController {
 
     /** 게임을 추가하면 여기에도 id를 추가한다. */
-    static final Set<String> GAMES = Set.of(
-            "half", "jelly", "seal", "pour", "time", "round", "croc", "count", "noodle", "burger", "cham", "worm",
-            "odd", "frog", "coin", "mirror", "land", "puff", "mugung", "pair", "wire", "spin", "size", "gone",
-            "lamp", "pipe", "park", "mix", "shadow", "dodge", "ladder", "cups", "heavy", "stars", "fit", "sort");
+    /** 게임 id → 화면에 보이는 이름. 게임을 추가하면 여기에도 넣는다. */
+    static final Map<String, String> GAMES = Map.ofEntries(
+            Map.entry("half", "반띵"),
+            Map.entry("jelly", "젤리 뭉치기"),
+            Map.entry("seal", "물개 균형"),
+            Map.entry("pour", "딱 거기까지"),
+            Map.entry("time", "마음속 초시계"),
+            Map.entry("round", "동그라미"),
+            Map.entry("croc", "악어 아~"),
+            Map.entry("count", "몇 마리게"),
+            Map.entry("noodle", "국수 뽑기"),
+            Map.entry("burger", "버거 쌓기"),
+            Map.entry("cham", "카멜레온"),
+            Map.entry("worm", "애벌레 한 붓"),
+            Map.entry("odd", "딴 녀석 찾기"),
+            Map.entry("frog", "개구리 합창"),
+            Map.entry("coin", "동전 지갑"),
+            Map.entry("mirror", "나비 날개"),
+            Map.entry("land", "달 착륙"),
+            Map.entry("puff", "풍선 배짱"),
+            Map.entry("mugung", "무궁화 꽃"),
+            Map.entry("pair", "짝꿍 찾기"),
+            Map.entry("wire", "구불구불 길"),
+            Map.entry("spin", "돌려 맞추기"),
+            Map.entry("size", "작은 순서"),
+            Map.entry("gone", "누가 사라졌게"),
+            Map.entry("lamp", "불 끄기"),
+            Map.entry("pipe", "물길 잇기"),
+            Map.entry("park", "칼주차"),
+            Map.entry("mix", "물감 섞기"),
+            Map.entry("shadow", "그림자 주인"),
+            Map.entry("dodge", "우주 산책"),
+            Map.entry("ladder", "사다리 타기"),
+            Map.entry("cups", "야바위"),
+            Map.entry("heavy", "누가 무겁게"),
+            Map.entry("stars", "별자리 잇기"),
+            Map.entry("fit", "빈칸 조각"),
+            Map.entry("sort", "착착 분류"));
     private static final Set<String> MODES = Set.of("run", "pick");
     private static final Pattern PLAYER = Pattern.compile("[0-9a-f-]{36}");
 
@@ -84,7 +118,7 @@ public class ApiController {
     }
 
     private static boolean game(String v) {
-        return v != null && GAMES.contains(v);
+        return v != null && GAMES.containsKey(v);
     }
 
     private static boolean between(Integer v, int min, int max) {

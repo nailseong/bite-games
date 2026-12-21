@@ -105,10 +105,12 @@ class BiteApplicationTests {
             assertThat(post("6.6.6.6", "/api/tips", "{\"player\":\"" + player + "\",\"total\":640}").statusCode())
                     .isEqualTo(204);
         }
+        assertThat(post("6.6.6.6", "/api/plays", play("pair", 80)).statusCode()).isEqualTo(200);
         HttpResponse<String> admin = get("/admin");
         assertThat(admin.statusCode()).isEqualTo(200);
         assertThat(admin.body()).contains("완주 1판").contains("평균 총점 640점").contains("공유 1번")
-                .contains("완주한 1명 중 1명이 누름 (모두 2번)");
+                .contains("완주한 1명 중 1명이 누름 (모두 2번)")
+                .contains("<td>짝꿍 찾기<td>").doesNotContain("<td>pair<td>");
         assertThat(get("/admin", "X-Forwarded-For", "7.7.7.7").statusCode()).isEqualTo(404);
         assertThat(get("/api/health", "X-Forwarded-For", "7.7.7.7").body()).contains("true");
     }
