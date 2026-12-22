@@ -13,7 +13,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {"bite.db=build/test-${random.uuid}.db", "bite.rate-per-minute=60"})
+        properties = {"bite.db=build/test-${random.uuid}.db", "bite.rate-per-minute=60",
+                // 열쇠 "test"의 SHA-256
+                "bite.stats-key-sha256=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"})
 class BiteApplicationTests {
 
     private static final String ORIGIN = "https://nailseong.github.io";
@@ -148,6 +150,14 @@ class BiteApplicationTests {
                 .contains("<td>11~20단계").contains("<td>2026-12-22<td>6수<td>1명<td>1명<td>40초")
                 .contains("<tr><td>2<td>3수<td>2명<td>1명<td>50%");
         assertThat(get("/admin").body()).contains("href=\"/admin?tab=jelly\"");
+    }
+
+    @Test
+    void 통계는_열쇠가_맞을_때만_밖에서_읽힌다() throws Exception {
+        assertThat(get("/api/stats?key=test", "X-Forwarded-For", "9.9.9.9").body()).contains("\"jelly\"")
+                .contains("\"bite\"").contains("\"stages\"");
+        assertThat(get("/api/stats?key=nope", "X-Forwarded-For", "9.9.9.9").statusCode()).isEqualTo(404);
+        assertThat(get("/api/stats", "X-Forwarded-For", "9.9.9.9").statusCode()).isEqualTo(404);
     }
 
     @Test
