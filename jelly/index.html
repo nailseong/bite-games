@@ -2,6 +2,16 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>젤리 뭉치기</title>
+<script>
+// 카톡 인앱 브라우저로 열리면 기본 브라우저(사파리)로 넘김. 안 넘어가면 메인의 버튼으로 다시 시도
+if(/KAKAOTALK/i.test(navigator.userAgent)){
+  window.outUrl='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+  addEventListener('load',()=>setTimeout(()=>{
+    let done=false;try{done=sessionStorage.getItem('jelly:out');sessionStorage.setItem('jelly:out',1)}catch{}
+    if(!done)location.href=window.outUrl;
+  },150));
+}
+</script>
 <meta name="description" content="판을 밀어 같은 색 젤리끼리 뭉치는 퍼즐. 일일 도전과 끝없는 단계.">
 <meta property="og:title" content="젤리 뭉치기"><meta property="og:description" content="같은 색끼리 뭉치는 퍼즐. 일일 도전과 끝없는 단계">
 <meta property="og:image" content="https://nailseong.github.io/bite-games/jelly/og.png?v=2"><meta name="theme-color" content="#ffc83a">
@@ -22,6 +32,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
 main{max-width:470px;margin:0 auto;min-height:100svh;padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
 /* 메인 */
 .page{flex:1;display:flex;flex-direction:column}
+#ext{width:100%;margin-top:6px;border:3px solid #2a1220;background:#fff}
 #top{display:flex;justify-content:flex-end;align-items:center;height:48px;font-size:24px}
 #dcard{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;padding:14px 18px;border-radius:24px;background:linear-gradient(135deg,#ff7aa2,#ff5c8a);color:#fff;text-align:left;box-shadow:0 5px 0 #2a122040}
 #dcard .ic{flex:none;width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;color:#ff5c8a}#dcard .ic svg{width:34px;height:34px}
@@ -72,7 +83,7 @@ canvas:focus-visible{outline:none}canvas{display:block;width:100%;aspect-ratio:1
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <section id="home" class="page">
- <div id="top"><span id="fire"></span></div>
+ <button id="ext" hidden>사파리에서 열기</button><div id="top"><span id="fire"></span></div>
  <button id="dcard"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 12.2 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" stroke-width="1"/></svg></span><span><b>일일 도전</b><em id="dtoday" style="font-style:normal"></em></span><i id="dstate">플레이</i></button>
  <div id="logo"><div class="blobs"><i style="background:#ff5c8a"></i><i style="background:#35c2b0"></i><i style="background:#7b8cff"></i></div><h1>젤리 뭉치기</h1></div>
  <p id="stage"></p><button id="cont">이어하기</button>
@@ -209,6 +220,7 @@ function frame(ms){now=ms/1000;const dt=Math.min(.05,now-last);last=now;requestA
  if(hintDir>=0&&!anim){const[u,v]=DIR[hintDir],m=Math.sin(now*6)*12;x.save();x.translate(200+u*m,200+v*m);x.rotate(Math.atan2(v,u));x.globalAlpha=.92;x.beginPath();x.moveTo(70,0);x.lineTo(10,-50);x.lineTo(10,-22);x.lineTo(-60,-22);x.lineTo(-60,22);x.lineTo(10,22);x.lineTo(10,50);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=6;x.lineJoin='round';x.strokeStyle=INK;x.stroke();x.restore();x.globalAlpha=1}
  if(lost){lost-=dt;x.globalAlpha=.7;box(2,2,396,396,24,INK);x.globalAlpha=1;txt('횟수 끝! 다시',200,200,40);if(lost<=0){lost=0;g=hist[0].g;hist=[];ui()}}
  if(won0&&won0.t>.4)txt('팡!',200,200,84*Math.min(1,(won0.t-.4)*5),'#ffd23f')}
+if(window.outUrl){$('ext').hidden=false;$('ext').onclick=()=>location.href=window.outUrl}
 show(0);requestAnimationFrame(frame);
 }
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));
