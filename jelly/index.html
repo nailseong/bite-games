@@ -81,7 +81,7 @@ canvas:focus-visible{outline:none}canvas{display:block;margin:0 auto;width:min(1
 #win h3{font-weight:400;font-size:34px;margin:0 0 6px;color:#e8354f}
 #win p{margin:0 0 16px}
 #win .two{display:flex;gap:8px}#win .two button{flex:1;min-height:56px;font-size:20px}
-#next{background:var(--ink);color:#ffd23f}
+#next{background:var(--ink);color:#ffd23f}#again{background:#ffe08a}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main class="scroll">
 <section id="home" class="page">
@@ -196,9 +196,12 @@ function push(d){if(!g||won0||lost||anim&&anim.t<.17)return;const r=slide(g,d);i
 function back(){if(!hist.length||won0||anim&&anim.t<.17)return;const h=hist.pop();undos++;anim={t:0,d:h.d,r:h.r,from:h.g,rev:1};g=h.g;lost=0;hintDir=-1;beep(260,.08);ui()}
 function reset(){if(won0)return;retries++;if(hist.length){g=hist[0].g;hist=[]}anim=null;lost=0;hintDir=-1;beep(420,.08);beep(300,.12,.11,.07);ui()}
 function hint(){if(!g||won0)return;let f=left()?firstMove(g,left()):-1;if(f<0){reset();f=firstMove(g,par);$('msg').textContent='이 길로는 안 돼요. 처음부터 다시!'}else $('msg').textContent='화살표 쪽으로 밀어보세요';hints++;hintDir=f;beep(880,.12);beep(1180,.15,.1,.09)}
-function showWin(){const f=streak();$('wt').textContent=L.day?`${md(L.day)} 성공!`:`${L.run+1}단계 성공!`;$('wm').textContent=(L.day&&L.day===today()&&f>1?`🔥 ${f}일 연속! `:'')+(hints?`힌트 ${hints}번 썼어요`:'힌트 없이 깼어요');$('again').textContent=L.day?'달력 보기':'다시';$('next').textContent=L.day?'메인으로':'다음 단계';$('win').hidden=false;[523,659,784].forEach((f,i)=>beep(f,.2,.12,i*.09));$('next').focus({preventScroll:true})}
+function showWin(){const f=streak();$('wt').textContent=L.day?`${md(L.day)} 성공!`:`${L.run+1}단계 성공!`;$('wm').textContent=(L.day&&L.day===today()&&f>1?`🔥 ${f}일 연속! `:'')+(hints?`힌트 ${hints}번 썼어요`:'힌트 없이 깼어요');$('again').textContent='공유하기';$('next').textContent=L.day?'메인으로':'다음 단계';$('win').hidden=false;[523,659,784].forEach((f,i)=>beep(f,.2,.12,i*.09));$('next').focus({preventScroll:true})}
 $('undo').onclick=back;$('hint').onclick=hint;$('back').onclick=()=>show(from);
-$('again').onclick=()=>L.day?(view=L.day.slice(0,7),pick=L.day,show(1)):start(L);$('next').onclick=()=>L.day?show(0):start({run:L.run+1});
+const URL0='https://nailseong.github.io/bite-games/jelly/';
+$('again').onclick=async()=>{const f=streak(),t=(L.day?`젤리 뭉치기 ${md(L.day)} 일일 도전 성공!${L.day===today()&&f>1?` 🔥${f}일 연속`:''}`:`젤리 뭉치기 ${L.run+1}단계 깼어요!`)+`\n${hist.length}번 밀어서 ${hints?`힌트 ${hints}번 쓰고`:'힌트 없이'} 🍬`;
+ try{if(navigator.share){await navigator.share({title:'젤리 뭉치기',text:t,url:URL0});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t+'\n'+URL0);$('wm').textContent='링크를 복사했어요. 카톡에 붙여넣어 보내세요'}catch{$('wm').textContent=URL0}};$('next').onclick=()=>L.day?show(0):start({run:L.run+1});
 const sndUi=()=>{$('snd').classList.toggle('off',!snd);$('snd').setAttribute('aria-label',snd?'소리 끄기':'소리 켜기')};
 $('snd').onclick=()=>{snd=!snd;try{localStorage.setItem('jelly:snd',snd?'1':'0')}catch{}sndUi()};sndUi();
 
