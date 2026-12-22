@@ -133,6 +133,10 @@ const PAL=[['#ffc83a',{a:'#ff5c8a',b:'#35c2b0',c:'#7b8cff',d:'#ff8a2c'}],['#8fd3
 let snd=true,ac,lv=0,days={};// lv: 무한 모드에서 지금 할 단계(0부터). days: 날짜별 일일 도전 기록 t 해봄, d 깸, o 그날 깸
 try{snd=localStorage.getItem('jelly:snd')!=='0';days=JSON.parse(localStorage.getItem('jelly:day'))||{};lv=+localStorage.getItem('jelly:lv');
  if(!localStorage.getItem('jelly:lv')){const st=JSON.parse(localStorage.getItem('jelly:stars'))||{};while(st[lv])lv++}}catch{}// 예전 별 기록에서 이어 옴
+// 기록 보내기. 배포할 때 API에 맥미니 주소가 들어감. 한입 게임과 같은 번호(bite:me)를 씀
+const API='https://macmini.taildd26e9.ts.net/api';let me='';try{me=localStorage.getItem('bite:me')||'';if(!me){me=crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));localStorage.setItem('bite:me',me)}}catch{}
+const send=b=>{if(!API||!me)return;try{fetch(API+'/jelly',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:me,...b}),keepalive:true}).catch(()=>{})}catch{}};
+const report=kind=>send({mode:L.day?'day':'run',stage:L.day?0:L.run+1,day:L.day||'',kind,par,hints,retries,undos,secs:kind==='clear'?Math.min(86400,Math.round(now-t0)):0});
 const keep=()=>{try{localStorage.setItem('jelly:lv',lv);localStorage.setItem('jelly:day',JSON.stringify(days))}catch{}};
 // ── 판 만들기: 무작위로 놓고 BFS로 최소 횟수를 잰다. 같은 씨앗이면 어느 폰에서나 같은 판
 const END=[[4,3,7,7],[4,3,6,8],[4,3,7,8],[4,3,6,9],[4,3,5,9]],REST=[3,4,6,6];// 100단계 뒤: [색 수, 색별 개수, 벽 수, 최소 횟수]
@@ -176,21 +180,21 @@ $('t0').onclick=()=>show(0);$('t1').onclick=()=>show(1);
 $('dcard').onclick=()=>{pick=today();view=pick.slice(0,7);start({day:pick})};$('cont').onclick=()=>start({run:lv});$('dplay').onclick=()=>start({day:pick});
 
 // ── 한 판
-let L,g,hist,par,hints,anim,bits,boom,won0,lost,hintDir,t0;
-function start(md0){L=md0;from=tab;g=null;hist=[];hints=0;anim=null;bits=[];boom=new Set;won0=null;lost=0;hintDir=-1;
+let L,g,hist,par,hints,retries,undos,anim,bits,boom,won0,lost,hintDir,t0;
+function start(md0){L=md0;from=tab;g=null;hist=[];hints=0;retries=0;undos=0;anim=null;bits=[];boom=new Set;won0=null;lost=0;hintDir=-1;
  const n=md0.day?+md0.day.slice(8):md0.run,[bg,col]=PAL[(n/4|0)%PAL.length];document.body.style.background=bg;C=col;
  $('home').hidden=$('daily').hidden=$('tabs').hidden=true;$('win').hidden=true;$('game').hidden=false;$('lv').textContent=md0.day?`${md(md0.day)} 일일 도전`:`${md0.run+1}단계`;$('msg').textContent='판 만드는 중…';$('left').innerHTML='&nbsp;';ui();
  (md0.day?dayLevel(md0.day):runLevel(md0.run)).then(([s,p])=>{if(L!==md0)return;g=s;par=p;t0=now;$('msg').textContent=md0.run===0?'판을 위아래, 왼쪽 오른쪽으로 밀어보세요':'';
-  if(md0.day&&!days[md0.day]){days[md0.day]='t';keep()}if(md0.run!==undefined)runLevel(md0.run+1);ui();cv.focus({preventScroll:true})})}
+  if(md0.day&&!days[md0.day]){days[md0.day]='t';keep()}if(md0.run!==undefined)runLevel(md0.run+1);ui();report('start');cv.focus({preventScroll:true})})}
 let C;
 const left=()=>par-hist.length;
 function ui(){if(g)$('left').innerHTML=`남은 횟수 <b>${left()}</b>`;$('undo').disabled=!g||!hist.length||!!won0;$('hint').disabled=!g||!!won0}
 function push(d){if(!g||won0||lost||anim&&anim.t<.17)return;const r=slide(g,d);if(r.g===g){beep(140,.08);return}
  anim={t:0,d,r,from:g};hist.push({g,r,d});g=r.g;hintDir=-1;beep(320,.1,.1);buzz(8);$('msg').textContent='';
- if(won(g)){won0={t:0,n:comps(g).out.length};if(L.day){const k=L.day;days[k]=days[k]==='o'||k===today()?'o':'d'}else lv=Math.max(lv,L.run+1);keep();setTimeout(showWin,700+won0.n*200)}
+ if(won(g)){won0={t:0,n:comps(g).out.length};if(L.day){const k=L.day;days[k]=days[k]==='o'||k===today()?'o':'d'}else lv=Math.max(lv,L.run+1);keep();report('clear');setTimeout(showWin,700+won0.n*200)}
  else if(!left())lost=1.1;ui()}
-function back(){if(!hist.length||won0||anim&&anim.t<.17)return;const h=hist.pop();anim={t:0,d:h.d,r:h.r,from:h.g,rev:1};g=h.g;lost=0;hintDir=-1;beep(260,.08);ui()}
-function reset(){if(won0)return;if(hist.length){g=hist[0].g;hist=[]}anim=null;lost=0;hintDir=-1;beep(420,.08);beep(300,.12,.11,.07);ui()}
+function back(){if(!hist.length||won0||anim&&anim.t<.17)return;const h=hist.pop();undos++;anim={t:0,d:h.d,r:h.r,from:h.g,rev:1};g=h.g;lost=0;hintDir=-1;beep(260,.08);ui()}
+function reset(){if(won0)return;retries++;if(hist.length){g=hist[0].g;hist=[]}anim=null;lost=0;hintDir=-1;beep(420,.08);beep(300,.12,.11,.07);ui()}
 function hint(){if(!g||won0)return;let f=left()?firstMove(g,left()):-1;if(f<0){reset();f=firstMove(g,par);$('msg').textContent='이 길로는 안 돼요. 처음부터 다시!'}else $('msg').textContent='화살표 쪽으로 밀어보세요';hints++;hintDir=f;beep(880,.12);beep(1180,.15,.1,.09)}
 function showWin(){const f=streak();$('wt').textContent=L.day?`${md(L.day)} 성공!`:`${L.run+1}단계 성공!`;$('wm').textContent=(L.day&&L.day===today()&&f>1?`🔥 ${f}일 연속! `:'')+(hints?`힌트 ${hints}번 썼어요`:'힌트 없이 깼어요');$('again').textContent=L.day?'달력 보기':'다시';$('next').textContent=L.day?'메인으로':'다음 단계';$('win').hidden=false;[523,659,784].forEach((f,i)=>beep(f,.2,.12,i*.09));$('next').focus({preventScroll:true})}
 $('undo').onclick=back;$('hint').onclick=hint;$('back').onclick=()=>show(from);
@@ -220,7 +224,7 @@ function frame(ms){now=ms/1000;const dt=Math.min(.05,now-last);last=now;requestA
   for(const q of c)oval(O+q%M*CW+ox+20,O+(q/M|0)*CW+oy+16,7,4,'#fff6');const f=c[0],a=O+f%M*CW+ox+CW/2,b=O+(f/M|0)*CW+oy+CW/2;eyes(a,b,9,4);if(c.length>1)smile(a,b+4,6);x.restore()});
  bits=bits.filter(p=>(p.t+=dt)<p.l);for(const p of bits){const q=p.t/p.l;x.globalAlpha=1-q;if(p.ring){x.beginPath();x.arc(p.x,p.y,p.r*ease(q),0,T);x.lineWidth=8*(1-q);x.strokeStyle=p.c;x.stroke()}else{p.x+=p.u*dt;p.y+=p.v*dt;p.v+=600*dt;circ(p.x,p.y,p.r*(1-q*.5),p.c)}x.globalAlpha=1}
  if(hintDir>=0&&!anim){const[u,v]=DIR[hintDir],m=Math.sin(now*6)*12;x.save();x.translate(200+u*m,200+v*m);x.rotate(Math.atan2(v,u));x.globalAlpha=.92;x.beginPath();x.moveTo(70,0);x.lineTo(10,-50);x.lineTo(10,-22);x.lineTo(-60,-22);x.lineTo(-60,22);x.lineTo(10,22);x.lineTo(10,50);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=6;x.lineJoin='round';x.strokeStyle=INK;x.stroke();x.restore();x.globalAlpha=1}
- if(lost){lost-=dt;x.globalAlpha=.7;box(2,2,396,396,24,INK);x.globalAlpha=1;txt('횟수 끝! 다시',200,200,40);if(lost<=0){lost=0;g=hist[0].g;hist=[];ui()}}
+ if(lost){lost-=dt;x.globalAlpha=.7;box(2,2,396,396,24,INK);x.globalAlpha=1;txt('횟수 끝! 다시',200,200,40);if(lost<=0){lost=0;retries++;g=hist[0].g;hist=[];ui()}}
  if(won0&&won0.t>.4)txt('팡!',200,200,84*Math.min(1,(won0.t-.4)*5),'#ffd23f')}
 // 내용이 화면보다 길 때만 세로로 움직이고, 당겨서 새로고침·튕김·좌우 밀림은 막음
 {let y0=0;addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
