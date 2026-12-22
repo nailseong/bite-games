@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>카톡에서 사파리로 넘기기 시험</title>
+<style>body{margin:0;padding:20px;font:17px/1.5 -apple-system,sans-serif;background:#ffc83a;color:#2a1220}button{display:block;width:100%;margin:10px 0;padding:16px;font:inherit;font-size:19px;border:0;border-radius:14px;background:#2a1220;color:#ffd23f}code{display:block;font-size:12px;word-break:break-all;background:#ffffff8c;padding:8px;border-radius:8px}</style></head><body>
+<h2>카톡 → 사파리 시험</h2>
+<p>아래 버튼을 <b>하나씩</b> 눌러보고, 사파리가 열린 번호를 알려주세요.</p>
+<button id="a">1번: 카톡 외부 브라우저 명령</button>
+<button id="b">2번: 사파리 주소 형식</button>
+<button id="c">3번: 새 창 열기</button>
+<p>이 브라우저 정보</p><code id="ua"></code>
+<script>
+const u=location.href.replace(/kt\.html.*$/,'jelly/');document.getElementById('ua').textContent=navigator.userAgent;
+document.getElementById('a').onclick=()=>location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+document.getElementById('b').onclick=()=>location.href='x-safari-'+u;
+document.getElementById('c').onclick=()=>window.open(u,'_blank');
+</script></body></html>
