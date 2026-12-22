@@ -1,22 +1,44 @@
 package games.bite;
 
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** 이 컴퓨터에서만 열리는 현황 화면: http://localhost:8787/admin */
 @RestController
 public class AdminController {
 
-    private final ScoreStore store;
+    private static final String STYLE = """
+            <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+            <style>body{font:16px/1.5 system-ui;max-width:900px;margin:32px auto;padding:0 16px;color-scheme:light dark}
+            table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #8884}
+            th:first-child,td:first-child{text-align:left}nav{display:flex;gap:8px;margin-bottom:16px}
+            nav a{padding:8px 16px;border-radius:99px;text-decoration:none;color:inherit;background:#8882}nav a.on{background:#2a1220;color:#ffd23f}
+            .bar{display:inline-block;height:12px;border-radius:6px;background:#ff5c8a;vertical-align:middle}
+            details{margin:12px 0}summary{cursor:pointer}</style>
+            """;
 
-    public AdminController(ScoreStore store) {
+    private final ScoreStore store;
+    private final JellyStore jelly;
+
+    public AdminController(ScoreStore store, JellyStore jelly) {
         this.store = store;
+        this.jelly = jelly;
+    }
+
+    private static String tabs(boolean jelly) {
+        return "<nav><a href=\"/admin\"%s>한입 게임</a><a href=\"/admin?tab=jelly\"%s>젤리 뭉치기</a></nav>"
+                .formatted(jelly ? "" : " class=on", jelly ? " class=on" : "");
     }
 
     @GetMapping(value = "/admin", produces = MediaType.TEXT_HTML_VALUE + ";charset=UTF-8")
-    public String admin() {
+    public String admin(@RequestParam(defaultValue = "") String tab) {
+        if (tab.equals("jelly")) {
+            return jellyPage();
+        }
         Map<String, Object> s = store.summary();
         StringBuilder rows = new StringBuilder();
         for (Map<String, Object> g : store.games()) {
@@ -30,20 +52,93 @@ public class AdminController {
             likes.append("<tr><td>%s<td>%s<td>%s<td>%s<td>%s".formatted(l.get("at"), name(l), points(l.get("score")),
                     l.get("twist"), whole(l.get("rate")) > 0 ? "👍" : "👎"));
         }
-        return """
-                <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-                <title>한입 게임 현황</title>
-                <style>body{font:16px/1.5 system-ui;max-width:860px;margin:32px auto;padding:0 16px;color-scheme:light dark}
-                table{width:100%%;border-collapse:collapse}th,td{padding:8px;text-align:right;border-bottom:1px solid #8884}
-                th:first-child,td:first-child{text-align:left}</style>
+        return STYLE + """
+                <title>한입 게임 현황</title>%s
                 <h1>한입 게임 현황</h1>
                 <p>사람 %s명 · 게임 %s번 · 완주 %s판 · 평균 총점 %s점 · 공유 %s번</p>
                 <p>후원 버튼: 완주한 %s명 중 %s명이 누름 (모두 %s번)</p>
                 <table><tr><th>게임<th>👍<th>👍 때 평균<th>👎<th>👎 때 평균<th>전체 평균<th>플레이<th>사람<th>100점 비율%s</table>
                 <h2>최근 평가</h2>
                 <table><tr><th>언제<th>게임<th>점수<th>변주<th>평가%s</table>"""
-                .formatted(s.get("players"), s.get("plays"), s.get("runs"), whole(s.get("avg_total")),
+                .formatted(tabs(false), s.get("players"), s.get("plays"), s.get("runs"), whole(s.get("avg_total")),
                         s.get("shares"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes);
+    }
+
+    private String jellyPage() {
+        Map<String, Object> s = jelly.summary();
+        StringBuilder spread = new StringBuilder();
+        List<Map<String, Object>> sp = jelly.spread();
+        long most = sp.stream().mapToLong(r -> whole(r.get("n"))).max().orElse(1);
+        for (Map<String, Object> r : sp) {
+            long lo = whole(r.get("lo"));
+            spread.append("<tr><td>%d~%d단계<td style=\"width:60%%\"><span class=bar style=\"width:%d%%\"></span> %s명"
+                    .formatted(lo, lo + 9, 100 * whole(r.get("n")) / most, r.get("n")));
+        }
+        StringBuilder players = new StringBuilder();
+        for (Map<String, Object> p : jelly.players()) {
+            players.append("<tr><td>%s<td>%s단계<td>%s일<td>%s판<td>%s번<td>%s분<td>%s".formatted(p.get("who"),
+                    p.get("now_stage"), p.get("days"), p.get("clears"), p.get("hints"), whole(p.get("mins")),
+                    p.get("last")));
+        }
+        List<Map<String, Object>> st = jelly.stages();
+        StringBuilder hard = new StringBuilder();
+        st.stream().filter(r -> whole(r.get("started")) > 0)
+                .sorted((a, b) -> Double.compare(pain(b), pain(a))).limit(10)
+                .forEach(r -> hard.append(stageRow(r)));
+        StringBuilder all = new StringBuilder();
+        st.forEach(r -> all.append(stageRow(r)));
+        StringBuilder days = new StringBuilder();
+        for (Map<String, Object> d : jelly.days()) {
+            days.append("<tr><td>%s<td>%s수<td>%s명<td>%s명<td>%s<td>%s<td>%s".formatted(d.get("day"), d.get("par"),
+                    d.get("started"), d.get("cleared"), secs(d.get("secs")), num(d.get("hints")),
+                    num(d.get("retries"))));
+        }
+        String head = "<tr><th>단계<th>최소<th>시작<th>깸<th>깬 비율<th>걸린 시간<th>힌트<th>다시<th>되돌리기";
+        return STYLE + """
+                <title>젤리 뭉치기 현황</title>%s
+                <h1>젤리 뭉치기 현황</h1>
+                <p>사람 %s명 · 오늘 %s명 · 무한 모드 깬 판 %s · 일일 도전 깬 판 %s · 한 판 평균 %s · 가장 멀리 간 단계 %s</p>
+                <h2>지금 몇 단계에 있나</h2><table>%s</table>
+                <h2>사람별 (최근 순, 앞 6자리)</h2>
+                <table><tr><th>누구<th>지금 단계<th>일일 깬 날<th>깬 판<th>힌트<th>한 시간<th>마지막%s</table>
+                <h2>어려운 단계 10개</h2><p>깬 비율이 낮고 힌트·다시 하기가 많은 순. 숫자는 깬 판의 평균</p>
+                <table>%s%s</table>
+                <details><summary>모든 단계 보기</summary><table>%s%s</table></details>
+                <h2>일일 도전</h2>
+                <table><tr><th>날짜<th>최소<th>시작<th>깸<th>걸린 시간<th>힌트<th>다시%s</table>"""
+                .formatted(tabs(true), s.get("players"), s.get("today"), num(s.get("run_clears")),
+                        num(s.get("day_clears")), secs(s.get("avg_secs")),
+                        s.get("top_stage") == null ? "–" : s.get("top_stage") + "단계",
+                        spread, players, head, hard, head, all, days);
+    }
+
+    /** 높을수록 어려운 단계: 못 깬 비율과 힌트, 다시 하기 */
+    private static double pain(Map<String, Object> r) {
+        double started = whole(r.get("started")), cleared = whole(r.get("cleared"));
+        return (1 - cleared / started) * 3 + dbl(r.get("hints")) + dbl(r.get("retries")) * .5;
+    }
+
+    private static String stageRow(Map<String, Object> r) {
+        long started = whole(r.get("started")), cleared = whole(r.get("cleared"));
+        return "<tr><td>%s<td>%s수<td>%s명<td>%s명<td>%s%%<td>%s<td>%s<td>%s<td>%s".formatted(r.get("stage"),
+                r.get("par"), started, cleared, started == 0 ? 0 : 100 * cleared / started, secs(r.get("secs")),
+                num(r.get("hints")), num(r.get("retries")), num(r.get("undos")));
+    }
+
+    private static String secs(Object v) {
+        if (v == null) {
+            return "–";
+        }
+        long s = whole(v);
+        return s < 60 ? s + "초" : s / 60 + "분 " + s % 60 + "초";
+    }
+
+    private static String num(Object v) {
+        return v == null ? "–" : v instanceof Double d && d % 1 != 0 ? String.valueOf(d) : String.valueOf(whole(v));
+    }
+
+    private static double dbl(Object v) {
+        return v instanceof Number n ? n.doubleValue() : 0;
     }
 
     private static String name(Map<String, Object> row) {

@@ -124,6 +124,33 @@ class BiteApplicationTests {
     }
 
     @Test
+    void 젤리_기록이_현황_탭에_보인다() throws Exception {
+        String a = UUID.randomUUID().toString(), b = UUID.randomUUID().toString();
+        String run = "{\"player\":\"%s\",\"mode\":\"run\",\"stage\":%d,\"day\":\"\",\"kind\":\"%s\",\"par\":3,"
+                + "\"hints\":%d,\"retries\":1,\"undos\":2,\"secs\":%d}";
+        for (int i = 1; i <= 12; i++) {
+            post("8.8.8.1", "/api/jelly", run.formatted(a, i, "start", 0, 0));
+            assertThat(post("8.8.8.1", "/api/jelly", run.formatted(a, i, "clear", 0, 30)).statusCode()).isEqualTo(204);
+        }
+        post("8.8.8.1", "/api/jelly", run.formatted(b, 1, "start", 0, 0));
+        post("8.8.8.1", "/api/jelly", run.formatted(b, 1, "clear", 2, 95));
+        post("8.8.8.1", "/api/jelly", run.formatted(b, 2, "start", 0, 0));
+        String day = "{\"player\":\"%s\",\"mode\":\"day\",\"stage\":0,\"day\":\"2026-12-22\",\"kind\":\"clear\","
+                + "\"par\":6,\"hints\":0,\"retries\":0,\"undos\":0,\"secs\":40}";
+        assertThat(post("8.8.8.1", "/api/jelly", day.formatted(a)).statusCode()).isEqualTo(204);
+        assertThat(post("8.8.8.1", "/api/jelly", run.formatted(a, 0, "clear", 0, 1)).statusCode()).isEqualTo(400);
+        assertThat(post("8.8.8.1", "/api/jelly", day.formatted(a).replace("2026-12-22", "<b>")).statusCode())
+                .isEqualTo(400);
+        String page = get("/admin?tab=jelly").body();
+        assertThat(page).contains("젤리 뭉치기 현황").contains("사람 2명")
+                .contains("<td>" + a.substring(0, 6) + "<td>13단계<td>1일<td>13판")
+                .contains("<td>" + b.substring(0, 6) + "<td>2단계")
+                .contains("<td>11~20단계").contains("<td>2026-12-22<td>6수<td>1명<td>1명<td>40초")
+                .contains("<tr><td>2<td>3수<td>2명<td>1명<td>50%");
+        assertThat(get("/admin").body()).contains("href=\"/admin?tab=jelly\"");
+    }
+
+    @Test
     void 완주와_공유가_현황에_보이고_현황은_밖에서_안_열린다() throws Exception {
         String player = UUID.randomUUID().toString();
         assertThat(post("6.6.6.6", "/api/runs", "{\"player\":\"" + player + "\",\"ver\":1,\"total\":640}").body())

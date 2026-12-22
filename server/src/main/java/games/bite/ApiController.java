@@ -62,10 +62,16 @@ public class ApiController {
     private static final Pattern TWIST = Pattern.compile("[a-z0-9]{0,16}");
     private static final Pattern PLAYER = Pattern.compile("[0-9a-f-]{36}");
 
-    private final ScoreStore store;
+    private static final Set<String> JELLY_MODES = Set.of("run", "day");
+    private static final Set<String> JELLY_KINDS = Set.of("start", "clear");
+    private static final Pattern DAY = Pattern.compile("20[0-9]{2}-[01][0-9]-[0-3][0-9]");
 
-    public ApiController(ScoreStore store) {
+    private final ScoreStore store;
+    private final JellyStore jelly;
+
+    public ApiController(ScoreStore store, JellyStore jelly) {
         this.store = store;
+        this.jelly = jelly;
     }
 
     public record Play(String player, Integer ver, String game, Integer score, String mode) {}
@@ -88,10 +94,14 @@ public class ApiController {
 
     public record Share(String player, Integer total) {}
 
+    /** 젤리 뭉치기. run은 무한 모드(stage는 1부터), day는 일일 도전(day가 날짜, stage는 0). */
+    public record Jelly(String player, String mode, Integer stage, String day, String kind, Integer par, Integer hints,
+                        Integer retries, Integer undos, Integer secs) {}
+
     @GetMapping("/health")
     public Map<String, Object> health() {
         // api는 화면이 쓰는 기능이 늘 때 올린다. 맥미니가 갱신됐는지 밖에서 확인할 때 본다.
-        return Map.of("ok", true, "api", 3);
+        return Map.of("ok", true, "api", 4);
     }
 
     @PostMapping("/plays")
@@ -130,6 +140,19 @@ public class ApiController {
     public void share(@RequestBody Share s) {
         check(player(s.player()) && between(s.total(), 0, 1000));
         store.addShare(s.player(), s.total());
+    }
+
+    @PostMapping("/jelly")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void jelly(@RequestBody Jelly j) {
+        boolean run = "run".equals(j.mode());
+        check(player(j.player()) && j.mode() != null && JELLY_MODES.contains(j.mode())
+                && j.kind() != null && JELLY_KINDS.contains(j.kind()) && j.day() != null
+                && (run ? between(j.stage(), 1, 1_000_000) && j.day().isEmpty()
+                        : between(j.stage(), 0, 0) && DAY.matcher(j.day()).matches())
+                && between(j.par(), 1, 30) && between(j.hints(), 0, 999) && between(j.retries(), 0, 999)
+                && between(j.undos(), 0, 9999) && between(j.secs(), 0, 86_400));
+        jelly.add(j);
     }
 
     @PostMapping("/tips")
