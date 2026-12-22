@@ -2,9 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>젤리 뭉치기</title>
-<meta name="description" content="판을 밀어 같은 색 젤리끼리 뭉치는 퍼즐. 스테이지 100개.">
-<meta property="og:title" content="젤리 뭉치기"><meta property="og:description" content="같은 색끼리 뭉치는 퍼즐 100판">
-<meta property="og:image" content="https://nailseong.github.io/bite-games/jelly/og.png"><meta name="theme-color" content="#ffc83a">
+<meta name="description" content="판을 밀어 같은 색 젤리끼리 뭉치는 퍼즐. 일일 도전과 끝없는 단계.">
+<meta property="og:title" content="젤리 뭉치기"><meta property="og:description" content="같은 색끼리 뭉치는 퍼즐. 일일 도전과 끝없는 단계">
+<meta property="og:image" content="https://nailseong.github.io/bite-games/jelly/og.png?v=2"><meta name="theme-color" content="#ffc83a">
 <link rel="preload" href="../fonts/jua.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="젤리 뭉치기">
@@ -20,16 +20,36 @@ button:disabled{opacity:.35;cursor:default}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 main{max-width:470px;margin:0 auto;min-height:100svh;padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
-/* 메뉴 */
-#menu h1{font-weight:400;font-size:44px;line-height:1.05;margin:14px 0 4px}
-#menu>p{margin:0 0 12px}
-#play0{width:100%;min-height:62px;font-size:25px;background:var(--ink);color:#ffd23f;margin-bottom:14px}
-#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding-bottom:10px}
-#grid button{min-height:58px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#ffffff8c;font-size:20px;line-height:1}
-#grid button.now{background:var(--ink);color:#ffd23f}
-#grid small{font-size:13px;color:#1f9a63}#grid .now small{color:#ffd23f}
-#grid button:disabled{background:#0000001a;opacity:1;color:#2a122066}
-#grid h2{grid-column:1/-1;font-weight:400;font-size:18px;margin:10px 0 0}
+/* 메인 */
+.page{flex:1;display:flex;flex-direction:column}
+#top{display:flex;justify-content:flex-end;align-items:center;height:48px;font-size:24px}
+#dcard{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;padding:14px 18px;border-radius:24px;background:linear-gradient(135deg,#ff7aa2,#ff5c8a);color:#fff;text-align:left;box-shadow:0 5px 0 #2a122040}
+#dcard .ic{flex:none;width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;color:#ff5c8a}#dcard .ic svg{width:34px;height:34px}
+#dcard b{display:block;font-weight:400;font-size:15px;opacity:.9}#dcard span{flex:1;font-size:24px;line-height:1.2}
+#dcard i{font-style:normal;padding:8px 16px;border-radius:99px;background:#ffffff40;font-size:18px;white-space:nowrap}
+#logo{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 0}
+#logo h1{font-weight:400;font-size:50px;margin:0;line-height:1}
+.blobs{display:flex;gap:8px}.blobs i{width:48px;height:48px;border-radius:15px;border:4px solid var(--ink);position:relative;animation:bob 2.4s ease-in-out infinite}
+.blobs i::after{content:'• •';position:absolute;inset:0;display:grid;place-items:center;font-size:20px;letter-spacing:2px;color:var(--ink);font-style:normal}
+.blobs i:nth-child(2){animation-delay:.3s}.blobs i:nth-child(3){animation-delay:.6s}
+@keyframes bob{50%{transform:translateY(-8px) scale(1.04,.96)}}
+#stage{text-align:center;font-size:21px;margin:0 0 8px}
+#cont{width:100%;min-height:66px;font-size:26px;background:var(--ink);color:#ffd23f;border-radius:99px;margin-bottom:12px}
+/* 일일 도전 */
+#daily h2{font-weight:400;font-size:28px;text-align:center;margin:8px 0 14px}
+#mon{display:flex;align-items:center;gap:8px;font-size:22px}#mon span{flex:1}#mon .ic{width:44px;padding:0;display:grid;place-items:center;background:#ffffff8c}
+#cnt{display:flex;justify-content:flex-end;font-size:18px;margin:4px 2px 6px}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 2px;background:#ffffff8c;border-radius:22px;padding:10px 6px}
+#cal b{font-weight:400;font-size:14px;text-align:center;opacity:.55;padding:2px 0 4px}
+#cal button{aspect-ratio:1;width:100%;max-width:48px;min-height:0;justify-self:center;padding:0;border-radius:50%;background:none;font-size:19px;border:3px solid transparent}
+#cal button.tr{border-color:#ff5c8a99}#cal button.ok{background:#ff5c8a;color:#fff}
+#cal button.sel{border-color:var(--ink)}#cal button.td{font-size:21px;text-decoration:underline;text-underline-offset:4px}
+#cal button:disabled{opacity:.3}
+#dplay{width:100%;min-height:62px;font-size:24px;background:var(--ink);color:#ffd23f;border-radius:99px;margin:16px 0 12px}
+/* 아래 탭 */
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 -4px;padding-top:6px;border-top:2px solid #2a12201a}
+#tabs button{background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;font-size:15px;opacity:.5}
+#tabs button.on{opacity:1}#tabs svg{width:26px;height:26px}
 /* 게임 */
 #game{flex:1;display:flex;flex-direction:column}
 #bar{display:flex;align-items:center;gap:6px;height:48px}
@@ -51,14 +71,21 @@ canvas:focus-visible{outline:none}canvas{display:block;width:100%;aspect-ratio:1
 #next{background:var(--ink);color:#ffd23f}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<section id="menu">
- <h1>젤리 뭉치기</h1>
- <p>판을 밀면 젤리가 끝까지 미끄러져요. 같은 색끼리 한 덩어리로 붙이면 성공!</p>
- <button id="play0"></button>
- <div id="grid"></div>
+<section id="home" class="page">
+ <div id="top"><span id="fire"></span></div>
+ <button id="dcard"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 12.2 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" stroke-width="1"/></svg></span><span><b>일일 도전</b><em id="dtoday" style="font-style:normal"></em></span><i id="dstate">플레이</i></button>
+ <div id="logo"><div class="blobs"><i style="background:#ff5c8a"></i><i style="background:#35c2b0"></i><i style="background:#7b8cff"></i></div><h1>젤리 뭉치기</h1></div>
+ <p id="stage"></p><button id="cont">이어하기</button>
 </section>
+<section id="daily" class="page" hidden>
+ <h2>일일 도전</h2>
+ <div id="mon"><button class="ic" id="mprev" aria-label="이전 달"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="mtitle"></span><button class="ic" id="mnext" aria-label="다음 달"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ <div id="cnt"></div><div id="cal"></div><div style="flex:1"></div>
+ <button id="dplay"></button>
+</section>
+<nav id="tabs"><button id="t0" class="on"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg>메인</button><button id="t1"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m12 12.2 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" stroke-width="1"/></svg>일일 도전</button></nav>
 <section id="game" hidden>
- <div id="bar"><button id="home" class="ic" aria-label="처음 화면으로"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg></button><span style="flex:1"></span>
+ <div id="bar"><button id="back" class="ic" aria-label="처음 화면으로"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg></button><span style="flex:1"></span>
   <button id="snd" class="ic" aria-label="소리"><svg viewBox="0 0 24 24"><path d="M3.5 9.3v5.4h3.7l5 4.1V5.2l-5 4.1z" fill="currentColor"/><path class="v1" d="M15.6 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.7 7.7 0 0 1 0 10.8"/><path class="v0" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div>
  <div id="mid">
   <div id="info"><span id="lv"></span><span id="left"></span></div>
@@ -82,6 +109,7 @@ const won=g=>{const{out}=comps(g);return new Set(out.map(c=>g[c[0]])).size===out
 function solve(g,max){let cur=[g];const seen=new Set(cur);for(let d=0;d<=max;d++){const nx=[];for(const s of cur){if(won(s))return d;for(let k=0;k<4;k++){const n=slide(s,k).g;if(!seen.has(n)){seen.add(n);nx.push(n)}}}if(!nx.length)return-1;cur=nx}return-1}
 // 남은 횟수 안에 풀 수 있으면 첫 수(0~3), 없으면 -1
 function firstMove(g,max){let cur=[[g,-1]];const seen=new Set([g]);for(let d=0;d<max;d++){const nx=[];for(const[s,f]of cur)for(let k=0;k<4;k++){const n=slide(s,k).g;if(seen.has(n))continue;seen.add(n);const m=f<0?k:f;if(won(n))return m;nx.push([n,m])}cur=nx}return-1}
+function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 const LEVELS=[["......##b..b.#.......ba.......a....a",2],["a...b..a.b..a.......###...........b.",2],["...b........b#....a...b.a##.a.......",2],["..b...#.......b....b...#.#..a.aa....",2],[".#.........b#...#..ab......ab......a",2],["...#.#a.....ba#..........ba.b......#",3],["...a.......#.....#..b.....aa#bb#....",3],[".............a...ab#a.#..b.#b......#",3],["#...b..b#..b......a..a..#a...#......",3],["...b.....#.......b.b..a..##a.#.a....",3],[".a..a...#...#.b.b...#......#b..a....",3],[".#....a..#.b...a...ba#.#........b...",3],["....#....b.......#b#....aab.....#.a.",3],["...#ab##.#.a...b.ba..b......#......a",3],["#.a..........aba...#.b#.......a.#bb#",3],["...a...a##.a.b.......#.#a.#b...bb...",3],["a..a..b...#......#.b#ab..b..a..#...#",3],[".a.a.#.....#b.....#b..aa..#b..#...b.",3],["b.a..a.......#..b...b#.##.a#..b...a.",4],["#ba...a..a.##.ba...b.....##.....b...",4],["..#.a.bb..##...a.#..b..#...aa.....b.",4],[".b.a.......b.....b..#a.#b#...#a#...a",4],[".b...#.aa...#..#...a...b.b.b...a..##",4],["....b.b##.#a.c..#..c......b#c....a.a",4],[".aacc#...c.....#.b..ba....#.#.....#b",4],["..c.#.a#.......b.ca.a....c#..b...#b#",4],[".#.ba..a.c..#......bb.#a....c.c#..#.",4],["....b.#c..b..c.#c#b...a.....##.a..a.",4],[".a.c#.a......#..c.ab..##..b#......bc",4],[".c...a.b#..#...a..#....#c..acbb..#..",5],["#ab#....b......cb....a.ca#.#c..#....",5],["..c....#...b.c.a#a.#.......cb.##b..a",5],[".b#a...bc#a#...#.c...a..#.b.....c...",5],["cc..c#.#b...#...b.b..#.a..a..#a.....",5],["....a....a......#..bc#c#ab.b.#.#..c.",5],["..#.bba.#bc..a.a#b#.c.a...c....#.#c.",5],["..#..#bbc....b.....a#a.ab##.ca...c#c",5],["#.cb.c#....ba..b..#.##..a.c..bac#a..",5],[".#.c...c#.#...aa..cb#..#b.c.a#..b.ab",5],[".#.....aa..#bc..a#.b.a..cc...b##c#.b",5],[".cb#..c#ac.#.c.b...b.#a.#..a.#..b..a",5],[".c#.#.c..#c#.baa..a..b.bc.#...a...#b",6],["b#..#.....#bbccbaac...c##.......#.aa",6],["c..b.#.a..b.#b..#...caa#.c..#c#.ba..",6],["..#cc.....c...abaa..b.##b..c.#.ab##.",6],["#bba....aca..#....#....a...b##cccb#.",6],["#bb..#.....#b.cb....aa#...cc.##c..aa",6],[".c..#.ac#.b#...ab...bc#b.a....a.c##.",6],["###.c#cb....aac#aa..c....b...#.#b.b.",6],["#c.c#a###.c.c...b..#..bab..#ba..a...",6],["c#aa#.c.cb..#....b...b.b##.a..#ac.#.",6],[".a#.##b..a.aba.c..#.c.##b...#....bcc",6],["#..#c.#.a.c#...aabba#..c.c.b.b...##.",6],["#.c.b####...#.a#c.ab.a.a..cc.....b.b",6],["#....##.c......b.#.#a#.b.#aabcca..bc",6],["#..##a.a#.a.b#.#cc....a..bb#.c..b.c.",7],["a.c....#ba#.b.#.#.bac..cbc#.#.a...#.",7],["bb....c##.aa...c.#c.aa...#c...b##b#.",7],["#.#c.#.a.ac..b.b.a.a.#.#c.c#..#b...b",7],["b.b.b.a.c.c.#.#..c...#c..ab#.###aa..",7],["bcc..##..cc#...abab.#.b#.#......#a.a",7],["..a..#.c#...a..ca.bca..#b.b#.#.b##.c",7],["a.#.d.ab...d#c#.##...c#d.....cb..ab.",5],["..a..c#.a...#....b#d.#c.dd.b..##bac.",5],["a.d##.a#.d#..c.a#....c#...cd.b..bb..",5],[".cd##d.##..d...c.cb.......b#aa.b.#a.",5],[".a#..baa.b..###..dc.....c#..#cb.dd..",5],[".b..d...bd.#..ba..c.d#.a#..ca.c..###",5],[".d...#.#bb.ad..d.#..cca.c#a#.b#.....",6],["...da....#.#a.#.d#..a..bcc..d##.cbb.",6],[".#.c.d.a.a..ca..dc#.#d#..b.bb..#..#.",6],["...#c##b..a..c...a.bb...#.dd#c#..d.a",6],["a...#.#.#...#.bd.#.cacdbacd..b.#....",6],[".bbd#.#....#d...a..a..dc##.#acb....c",6],[".#.#b..b.d....#a..b.d.dca.##c.c.#.#a",7],["dca.#.#....##ab...d#.ca#db..b.c....#",7],["..#dc##d.cb##.d.a.#a.b.ab......c.#..",7],["#cd##.d#.#a#..d...a....c.ba.c....#bb",7],["#ca.##a..#.b.c.d#d...d...#..#.c.ab.b",7],[".#c.b#d#..b#d..aa.#.b...#......dac#c",7],["##d.#.cc#a#....d#ca...b.b.d.#..a...b",8],["cbc#c.d.d...#.##.#..ad..a#.#...bb.a.",8],["b.##....#d.a...b#.##.adbda...cc...c#",8],["#a.a...db..c.d....b#a..#cb.c..###.d#",8],["..c..d..dc.c...b..#ad.bb##a#..#.##.a",8],["c..d.#.d.#a...b...#cbad.##.#..ac.#b.",8],["#.a#..cb..a..c#a...b#..#dc...#b.#d.d",8],["#dd.##dcada.bca...b..##a.c...c#b.b..",7],["#c.#c#....da##..bb.dcc.ba..#bdad.a..",7],[".b.a.##ba#a#..d.bab.d.#..c.dc...dc#c",7],["#d.a...#.a..#a#d.bd..cdaccbbc.##...b",7],["b...d.##.d.#.ada.aca.ccbcd.b.b###...",7],["#aa#.#..da#.a..b.cdd#c.b#c..db..cb..",7],[".dd...d..#a..cdacb#..b.acbcb#a#..##.",7],["bc##.#.b.b..c#.ddb.d.dac.aa.ac.#..#.",8],[".#cc..##d.d.a.bd#a..#bc.....a.#bbadc",8],["dc..c.#.cadc#b...##.dbd....ba#ab.a#.",8],["bcdd.c.c#..#c#.bd..b.a.d.#ab..##.aa.",8],["#ba###d..b..#c..abb..#.a.c.c.d.dd.ca",9],["a..#c..d.aad..b.d.a.c#bb#c#d#b.c#...",9]];
 {
@@ -89,10 +117,28 @@ const $=i=>document.getElementById(i),cv=$('cv'),x=cv.getContext('2d'),T=Math.PI
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=k=>1-(1-cl(k,0,1))**3;
 // 판마다 색이 바뀜. 젤리 넷은 a b c d
 const PAL=[['#ffc83a',{a:'#ff5c8a',b:'#35c2b0',c:'#7b8cff',d:'#ff8a2c'}],['#8fd3ff',{a:'#ff8a2c',b:'#4c6bff',c:'#b06be8',d:'#ff5c8a'}],['#b9e86b',{a:'#e8354f',b:'#2f9fe0',c:'#ffd23f',d:'#9b59d0'}],['#ffa0bd',{a:'#7b5cff',b:'#2fb89c',c:'#ffd23f',d:'#ff7a3d'}],['#c7b8ff',{a:'#ff5c8a',b:'#ffb21a',c:'#2fb89c',d:'#4c6bff'}]];
-let stars={},snd=true,ac;
-try{stars=JSON.parse(localStorage.getItem('jelly:stars'))||{};snd=localStorage.getItem('jelly:snd')!=='0'}catch{}
-const save=()=>{try{localStorage.setItem('jelly:stars',JSON.stringify(stars))}catch{}};
-const open=()=>{let n=0;while(n<LEVELS.length&&stars[n])n++;return Math.min(n,LEVELS.length-1)};// 아직 못 깬 첫 판
+let snd=true,ac,lv=0,days={};// lv: 무한 모드에서 지금 할 단계(0부터). days: 날짜별 일일 도전 기록 t 해봄, d 깸, o 그날 깸
+try{snd=localStorage.getItem('jelly:snd')!=='0';days=JSON.parse(localStorage.getItem('jelly:day'))||{};lv=+localStorage.getItem('jelly:lv');
+ if(!localStorage.getItem('jelly:lv')){const st=JSON.parse(localStorage.getItem('jelly:stars'))||{};while(st[lv])lv++}}catch{}// 예전 별 기록에서 이어 옴
+const keep=()=>{try{localStorage.setItem('jelly:lv',lv);localStorage.setItem('jelly:day',JSON.stringify(days))}catch{}};
+// ── 판 만들기: 무작위로 놓고 BFS로 최소 횟수를 잰다. 같은 씨앗이면 어느 폰에서나 같은 판
+const END=[[4,3,7,7],[4,3,6,8],[4,3,7,8],[4,3,6,9],[4,3,5,9]],REST=[3,4,6,6];// 100단계 뒤: [색 수, 색별 개수, 벽 수, 최소 횟수]
+const DAY=[[4,3,6,9],[3,3,5,5],[3,4,6,6],[3,4,7,7],[4,3,7,7],[4,3,7,8],[4,3,6,8]];// 일~토. 월요일이 제일 쉬움
+function bfs(g,max){let cur=[[g,-1]],seen=new Set([g]);for(let d=0;d<=max;d++){const f=new Set;for(const[s,k]of cur)if(won(s))f.add(k);if(f.size)return{d,ways:f.size};const nx=[];for(const[s,k0]of cur)for(let k=0;k<4;k++){const n=slide(s,k).g;if(!seen.has(n)){seen.add(n);nx.push([n,k0<0?k:k0])}}if(!nx.length)return null;cur=nx}return null}
+const made=new Map;let store={};try{store=JSON.parse(localStorage.getItem('jelly:made'))||{}}catch{}
+function make(seed,[cs,per,wl,par]){if(store[seed])return Promise.resolve(store[seed]);if(made.has(seed))return made.get(seed);
+ const p=new Promise(res=>{const r=rng(seed);let best=null,t=0;
+  const step=()=>{const end=performance.now()+10;while(t<2500&&performance.now()<end){t++;const a=[...Array(M*M).keys()];for(let i=a.length-1;i;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}const g=Array(M*M).fill('.');let k=0;for(let i=0;i<wl;i++)g[a[k++]]='#';for(let c=0;c<cs;c++)for(let i=0;i<per;i++)g[a[k++]]='abcd'[c];const s=g.join(''),b=bfs(s,par);if(!b||b.d<par-1)continue;const sc=b.d*10-b.ways;if(!best||sc>best.sc)best={g:s,par:b.d,sc};if(b.d===par&&b.ways===1)break}
+   if(t<2500&&!(best&&best.sc===par*10-1)){setTimeout(step,0);return}
+   const v=best?[best.g,best.par]:LEVELS[LEVELS.length-1];store[seed]=v;const ks=Object.keys(store);if(ks.length>40)delete store[ks[0]];try{localStorage.setItem('jelly:made',JSON.stringify(store))}catch{}res(v)};step()});
+ made.set(seed,p);return p}
+const runLevel=n=>n<LEVELS.length?Promise.resolve(LEVELS[n]):make('run'+n,n%5===4?REST:END[rng('end'+n)()*END.length|0]);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fromYmd=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const dayLevel=k=>make('day'+k,DAY[fromYmd(k).getDay()]);
+const today=()=>ymd(new Date),FIRST='2026-12-01';// 이날부터 일일 도전
+const md=k=>{const d=fromYmd(k);return`${d.getMonth()+1}월 ${d.getDate()}일`};
+function streak(){const d=new Date;if(days[ymd(d)]!=='o')d.setDate(d.getDate()-1);let n=0;while(days[ymd(d)]==='o'){n++;d.setDate(d.getDate()-1)}return n}
 const beep=(f,d=.15,v=.11,at=0)=>{if(!snd)return;try{ac=ac||new AudioContext;ac.resume();const o=ac.createOscillator(),a=ac.createGain(),s=ac.currentTime+at;o.type='triangle';o.frequency.value=f;a.gain.setValueAtTime(v,s);a.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(a).connect(ac.destination);o.start(s);o.stop(s+d)}catch{}};
 const buzz=v=>{try{navigator.vibrate?.(v)}catch{}};
 const circ=(a,b,r,c)=>{x.beginPath();x.arc(a,b,r,0,T);x.fillStyle=c;x.fill()};
@@ -102,32 +148,40 @@ const eyes=(a,b,g,r)=>{circ(a-g,b,r,INK);circ(a+g,b,r,INK)};
 const smile=(a,b,r)=>{x.beginPath();x.arc(a,b,r,.2,PI-.2);x.lineWidth=3;x.lineCap='round';x.strokeStyle=INK;x.stroke()};
 const txt=(t,a,b,z,c='#fff')=>{x.font=z+'px Jua,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=z/5;x.strokeStyle=INK;x.strokeText(t,a,b);x.fillStyle=c;x.fillText(t,a,b)};
 
-// ── 메뉴
-function menu(){$('game').hidden=true;$('win').hidden=true;$('menu').hidden=false;document.body.style.background='#ffc83a';const o=open(),done=Object.keys(stars).length;
- $('play0').textContent=done>=LEVELS.length?'처음부터 다시 보기':done?`${o+1}단계 이어서`:'시작';
- let h='';for(let i=0;i<LEVELS.length;i++){if(i%20===0)h+=`<h2>${['처음','익숙해지기','세 가지 색','네 가지 색','고수'][i/20]} · ${i+1}~${i+20}</h2>`;const s=stars[i]||0,lock=i>o;h+=`<button data-i="${i}" class="${i===o&&!stars[i]?'now':''}" ${lock?'disabled aria-label="잠김"':''}>${lock?'🔒':i+1}<small>${s?'✓ 깸':''}</small></button>`}
- $('grid').innerHTML=h;scrollTo(0,0)}
-$('grid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)start(+b.dataset.i)};
-$('play0').onclick=()=>start(Object.keys(stars).length>=LEVELS.length?0:open());
+// ── 메인과 일일 도전
+let tab=0,from=0,view,pick;// from: 게임을 마치고 돌아갈 탭
+function show(t){tab=t;for(const id of['game'])$(id).hidden=true;$('win').hidden=true;$('home').hidden=t!==0;$('daily').hidden=t!==1;$('tabs').hidden=false;$('t0').classList.toggle('on',t===0);$('t1').classList.toggle('on',t===1);document.body.style.background=t?'#ffd9e5':'#ffc83a';
+ if(t===0){const k=today(),d=days[k];$('fire').textContent=`🔥 ${streak()}`;$('dtoday').textContent=md(k);$('dstate').textContent=d==='o'||d==='d'?'✓ 깸':'플레이';$('stage').textContent=`${lv+1}단계`;runLevel(lv);dayLevel(k)}
+ else{view=view||today().slice(0,7);pick=pick||today();cal()}scrollTo(0,0)}
+function cal(){const[y,m]=view.split('-').map(Number),n=new Date(y,m,0).getDate(),w=new Date(y,m-1,1).getDay(),t=today();$('mtitle').textContent=`${y}년 ${m}월`;
+ $('mprev').disabled=view<=FIRST.slice(0,7);$('mnext').disabled=view>=t.slice(0,7);let h='일월화수목금토'.split('').map(c=>`<b>${c}</b>`).join('')+'<span></span>'.repeat(w),ok=0;
+ for(let i=1;i<=n;i++){const k=`${view}-${String(i).padStart(2,'0')}`,v=days[k],done=v==='o'||v==='d';if(done)ok++;h+=`<button data-k="${k}" class="${done?'ok':v?'tr':''}${k===pick?' sel':''}${k===t?' td':''}" ${k>t||k<FIRST?'disabled':''} aria-label="${m}월 ${i}일${done?' 깸':''}">${i}</button>`}
+ $('cal').innerHTML=h;$('cnt').textContent=`✓ ${ok}/${n}`;const pd=days[pick]==='o'||days[pick]==='d';$('dplay').textContent=pick>t||pick<FIRST?'고를 수 없는 날':`${md(pick)} ${pd?'다시 하기':'플레이'}`;dayLevel(pick)}
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){pick=b.dataset.k;cal()}};
+const mv=d=>{const[y,m]=view.split('-').map(Number),q=new Date(y,m-1+d,1);view=ymd(q).slice(0,7);cal()};$('mprev').onclick=()=>mv(-1);$('mnext').onclick=()=>mv(1);
+$('t0').onclick=()=>show(0);$('t1').onclick=()=>show(1);
+$('dcard').onclick=()=>{pick=today();view=pick.slice(0,7);start({day:pick})};$('cont').onclick=()=>start({run:lv});$('dplay').onclick=()=>start({day:pick});
 
 // ── 한 판
 let L,g,hist,par,hints,anim,bits,boom,won0,lost,hintDir,t0;
-function start(n){L=n;const[s,p]=LEVELS[n];g=s;par=p;hist=[];hints=0;anim=null;bits=[];boom=new Set;won0=null;lost=0;hintDir=-1;t0=now;
- const[bg,col]=PAL[(n/4|0)%PAL.length];document.body.style.background=bg;C=col;
- $('menu').hidden=true;$('win').hidden=true;$('game').hidden=false;$('lv').textContent=`${n+1}단계${stars[n]?' ✓':''}`;$('msg').textContent=n===0?'판을 위아래, 왼쪽 오른쪽으로 밀어보세요':'';ui();cv.focus({preventScroll:true})}
+function start(md0){L=md0;from=tab;g=null;hist=[];hints=0;anim=null;bits=[];boom=new Set;won0=null;lost=0;hintDir=-1;
+ const n=md0.day?+md0.day.slice(8):md0.run,[bg,col]=PAL[(n/4|0)%PAL.length];document.body.style.background=bg;C=col;
+ $('home').hidden=$('daily').hidden=$('tabs').hidden=true;$('win').hidden=true;$('game').hidden=false;$('lv').textContent=md0.day?`${md(md0.day)} 일일 도전`:`${md0.run+1}단계`;$('msg').textContent='판 만드는 중…';$('left').innerHTML='&nbsp;';ui();
+ (md0.day?dayLevel(md0.day):runLevel(md0.run)).then(([s,p])=>{if(L!==md0)return;g=s;par=p;t0=now;$('msg').textContent=md0.run===0?'판을 위아래, 왼쪽 오른쪽으로 밀어보세요':'';
+  if(md0.day&&!days[md0.day]){days[md0.day]='t';keep()}if(md0.run!==undefined)runLevel(md0.run+1);ui();cv.focus({preventScroll:true})})}
 let C;
 const left=()=>par-hist.length;
-function ui(){$('left').innerHTML=`남은 횟수 <b>${left()}</b>`;$('undo').disabled=!hist.length||!!won0}
-function push(d){if(won0||lost||anim&&anim.t<.17)return;const r=slide(g,d);if(r.g===g){beep(140,.08);return}
+function ui(){if(g)$('left').innerHTML=`남은 횟수 <b>${left()}</b>`;$('undo').disabled=!g||!hist.length||!!won0;$('hint').disabled=!g||!!won0}
+function push(d){if(!g||won0||lost||anim&&anim.t<.17)return;const r=slide(g,d);if(r.g===g){beep(140,.08);return}
  anim={t:0,d,r,from:g};hist.push({g,r,d});g=r.g;hintDir=-1;beep(320,.1,.1);buzz(8);$('msg').textContent='';
- if(won(g)){won0={t:0,n:comps(g).out.length};stars[L]=1;save();setTimeout(showWin,700+won0.n*200)}
+ if(won(g)){won0={t:0,n:comps(g).out.length};if(L.day){const k=L.day;days[k]=days[k]==='o'||k===today()?'o':'d'}else lv=Math.max(lv,L.run+1);keep();setTimeout(showWin,700+won0.n*200)}
  else if(!left())lost=1.1;ui()}
 function back(){if(!hist.length||won0||anim&&anim.t<.17)return;const h=hist.pop();anim={t:0,d:h.d,r:h.r,from:h.g,rev:1};g=h.g;lost=0;hintDir=-1;beep(260,.08);ui()}
 function reset(){if(won0)return;if(hist.length){g=hist[0].g;hist=[]}anim=null;lost=0;hintDir=-1;beep(420,.08);beep(300,.12,.11,.07);ui()}
-function hint(){if(won0)return;let f=left()?firstMove(g,left()):-1;if(f<0){reset();f=firstMove(g,par);$('msg').textContent='이 길로는 안 돼요. 처음부터 다시!'}else $('msg').textContent='화살표 쪽으로 밀어보세요';hints++;hintDir=f;beep(880,.12);beep(1180,.15,.1,.09)}
-function showWin(){$('wt').textContent=L===LEVELS.length-1?'100단계 전부 깼어요!':`${L+1}단계 성공!`;$('wm').textContent=hints?`힌트 ${hints}번 썼어요`:'힌트 없이 깼어요';$('next').hidden=L===LEVELS.length-1;$('win').hidden=false;[523,659,784].forEach((f,i)=>beep(f,.2,.12,i*.09));$('next').focus({preventScroll:true})}
-$('undo').onclick=back;$('hint').onclick=hint;$('home').onclick=menu;
-$('again').onclick=()=>start(L);$('next').onclick=()=>start(L+1);
+function hint(){if(!g||won0)return;let f=left()?firstMove(g,left()):-1;if(f<0){reset();f=firstMove(g,par);$('msg').textContent='이 길로는 안 돼요. 처음부터 다시!'}else $('msg').textContent='화살표 쪽으로 밀어보세요';hints++;hintDir=f;beep(880,.12);beep(1180,.15,.1,.09)}
+function showWin(){const f=streak();$('wt').textContent=L.day?`${md(L.day)} 성공!`:`${L.run+1}단계 성공!`;$('wm').textContent=(L.day&&L.day===today()&&f>1?`🔥 ${f}일 연속! `:'')+(hints?`힌트 ${hints}번 썼어요`:'힌트 없이 깼어요');$('again').textContent=L.day?'달력 보기':'다시';$('next').textContent=L.day?'메인으로':'다음 단계';$('win').hidden=false;[523,659,784].forEach((f,i)=>beep(f,.2,.12,i*.09));$('next').focus({preventScroll:true})}
+$('undo').onclick=back;$('hint').onclick=hint;$('back').onclick=()=>show(from);
+$('again').onclick=()=>L.day?(view=L.day.slice(0,7),pick=L.day,show(1)):start(L);$('next').onclick=()=>L.day?show(0):start({run:L.run+1});
 const sndUi=()=>{$('snd').classList.toggle('off',!snd);$('snd').setAttribute('aria-label',snd?'소리 끄기':'소리 켜기')};
 $('snd').onclick=()=>{snd=!snd;try{localStorage.setItem('jelly:snd',snd?'1':'0')}catch{}sndUi()};sndUi();
 
@@ -141,7 +195,7 @@ addEventListener('keydown',e=>{if($('game').hidden||!$('win').hidden)return;cons
 // ── 그리기 (판은 400×400)
 const CW=62,O=14;let now=0,last=0;
 function pang(c,k,cx,cy){beep(440+boom.size*90,.22,.16);beep(110,.12,.16);buzz(35);bits.push({ring:1,x:cx,y:cy,t:0,l:.45,c:C[k],r:60+c.length*16});for(const q of c)for(let i=0;i<13;i++){const a=Math.random()*T,v=90+Math.random()*270;bits.push({x:O+(q%M+.5)*CW,y:O+((q/M|0)+.5)*CW,u:Math.cos(a)*v,v:Math.sin(a)*v-110,r:3+Math.random()*9,t:0,l:.65+Math.random()*.5,c:i%5?C[k]:'#fff'})}}
-function frame(ms){now=ms/1000;const dt=Math.min(.05,now-last);last=now;requestAnimationFrame(frame);if($('game').hidden)return;
+function frame(ms){now=ms/1000;const dt=Math.min(.05,now-last);last=now;requestAnimationFrame(frame);if($('game').hidden)return;if(!g){const w=cv.clientWidth*devicePixelRatio|0;if(cv.width!==w){cv.width=cv.height=w}x.setTransform(w/400,0,0,w/400,0,0);x.clearRect(0,0,400,400);box(2,2,396,396,24,'#3a2a1c');['a','b','c'].forEach((k,i)=>{const y=200-Math.abs(Math.sin(now*5+i*.7))*40;box(110+i*70,y-25,50,50,16,C[k]);eyes(135+i*70,y,8,4)});return}
  const w=cv.clientWidth*devicePixelRatio|0;if(cv.width!==w){cv.width=cv.height=w}x.setTransform(w/400,0,0,w/400,0,0);x.clearRect(0,0,400,400);
  box(2,2,396,396,24,'#3a2a1c');for(let i=0;i<36;i++)box(O+i%M*CW+3,O+(i/M|0)*CW+3,CW-6,CW-6,12,'#4d3a28');
  [...g].forEach((c,i)=>{if(c==='#'){const a=O+i%M*CW,b=O+(i/M|0)*CW;box(a+3,b+3,CW-6,CW-6,10,'#b98a55');box(a+3,b+3,CW-6,CW-14,10,'#e0b57c')}});
@@ -155,7 +209,7 @@ function frame(ms){now=ms/1000;const dt=Math.min(.05,now-last);last=now;requestA
  if(hintDir>=0&&!anim){const[u,v]=DIR[hintDir],m=Math.sin(now*6)*12;x.save();x.translate(200+u*m,200+v*m);x.rotate(Math.atan2(v,u));x.globalAlpha=.92;x.beginPath();x.moveTo(70,0);x.lineTo(10,-50);x.lineTo(10,-22);x.lineTo(-60,-22);x.lineTo(-60,22);x.lineTo(10,22);x.lineTo(10,50);x.closePath();x.fillStyle='#fff';x.fill();x.lineWidth=6;x.lineJoin='round';x.strokeStyle=INK;x.stroke();x.restore();x.globalAlpha=1}
  if(lost){lost-=dt;x.globalAlpha=.7;box(2,2,396,396,24,INK);x.globalAlpha=1;txt('횟수 끝! 다시',200,200,40);if(lost<=0){lost=0;g=hist[0].g;hist=[];ui()}}
  if(won0&&won0.t>.4)txt('팡!',200,200,84*Math.min(1,(won0.t-.4)*5),'#ffd23f')}
-menu();requestAnimationFrame(frame);
+show(0);requestAnimationFrame(frame);
 }
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));
 </script>
