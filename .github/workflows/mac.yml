@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-java@v5
         with: {distribution: temurin, java-version: 17}
       - name: 설치
-        run: server/install-mac.sh
+        run: BITE_REPO="$PWD" server/install-mac.sh
       - name: 자동 갱신이 새 서버를 설치하는지
         run: |
           D="$HOME/Library/Application Support/bite-server"
@@ -31,6 +31,7 @@ jobs:
       - name: 켜지지 않는 버전이면 되돌리는지
         run: |
           D="$HOME/Library/Application Support/bite-server"
+          cd "$D/repo"
           echo 'bite.min-samples=broken' >> server/src/main/resources/application.properties
           git -c user.name=ci -c user.email=ci@example.com commit -qam broken
           launchctl kickstart "gui/$(id -u)/games.bite.update"

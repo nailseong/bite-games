@@ -78,12 +78,15 @@ echo "    서버가 켜졌습니다. 현황: http://localhost:8787/admin"
 [ -n "${BITE_AUTO:-}" ] && exit 0
 
 UPDATE_PLIST="$HOME/Library/LaunchAgents/games.bite.update.plist"
+# 백그라운드 작업은 문서 폴더를 읽을 수 없다. 자동 갱신은 따로 둔 사본에서 돌려서, 이 폴더는 어디에 있어도 된다
+COPY="$HOME_DIR/repo"
+[ -d "$COPY/.git" ] || git clone -q "${BITE_REPO:-https://github.com/nailseong/bite-games}" "$COPY"
 cat > "$UPDATE_PLIST" <<PLIST_END
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>games.bite.update</string>
-  <key>ProgramArguments</key><array><string>/bin/bash</string><string>$PWD/auto-update.sh</string></array>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>$COPY/server/auto-update.sh</string></array>
   <key>RunAtLoad</key><true/>
   <key>StartInterval</key><integer>300</integer>
   <key>StandardOutPath</key><string>$HOME_DIR/update.log</string>
