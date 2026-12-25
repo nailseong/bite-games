@@ -35,6 +35,7 @@ public class StatsController {
         Map<String, Object> bite = new LinkedHashMap<>();
         bite.put("summary", store.summary());
         bite.put("games", store.games());
+        bite.put("byVersion", store.gamesByVersion());
         bite.put("recentLikes", store.recentLikes());
         Map<String, Object> j = new LinkedHashMap<>();
         j.put("summary", jelly.summary());
