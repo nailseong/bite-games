@@ -184,7 +184,7 @@ public class AdminController {
         if (rows.isEmpty()) {
             return "<p>아직 기록이 없어요.</p>";
         }
-        int n = rows.size(), w = 860, h = 200, top = 16, bottom = 28;
+        int n = rows.size(), w = 860, h = 210, top = 30, bottom = 28;
         long[] cum = new long[n];
         long[] bar = new long[n];
         long total = 0;
