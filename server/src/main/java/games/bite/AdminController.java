@@ -55,13 +55,13 @@ public class AdminController {
         return STYLE + """
                 <title>한입 게임 현황</title>%s
                 <h1>한입 게임 현황</h1>
-                <p>사람 %s명 · 게임 %s번 · 완주 %s판 · 평균 총점 %s점 · 공유 %s번</p>
+                <p>사람 %s명 · 게임 %s번 · 완주 %s판 · 평균 총점 %s점 · 공유 %s번 · 마지막 플레이 %s</p>
                 <p>후원 버튼: 완주한 %s명 중 %s명이 누름 (모두 %s번)</p>
                 <table><tr><th>게임<th>👍<th>👍 때 평균<th>👎<th>👎 때 평균<th>전체 평균<th>플레이<th>사람<th>100점 비율%s</table>
                 <h2>최근 평가</h2>
                 <table><tr><th>언제<th>게임<th>점수<th>변주<th>평가%s</table>"""
                 .formatted(tabs(false), s.get("players"), s.get("plays"), s.get("runs"), whole(s.get("avg_total")),
-                        s.get("shares"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes);
+                        s.get("shares"), s.get("last_play"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes);
     }
 
     private String jellyPage() {

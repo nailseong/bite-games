@@ -84,7 +84,7 @@ public class ScoreStore {
     public List<Map<String, Object>> recentLikes() {
         return jdbc.sql("""
                 SELECT strftime('%m-%d %H:%M', at, 'localtime') AS at, game, score, twist, rate
-                FROM likes ORDER BY likes.at DESC LIMIT 30""").query().listOfRows();
+                FROM likes ORDER BY likes.at DESC LIMIT 60""").query().listOfRows().stream().filter(ScoreStore::live).limit(30).toList();
     }
 
     /** 예전 버전의 게임별 재밌음. 아직 새로고침하지 않은 화면에서 온다. */
@@ -112,7 +112,8 @@ public class ScoreStore {
                        (SELECT count(*) FROM runs) AS runs, (SELECT count(*) FROM shares) AS shares,
                        (SELECT count(*) FROM tips) AS tips, (SELECT count(DISTINCT player) FROM tips) AS tippers,
                        (SELECT count(DISTINCT player) FROM runs) AS finishers,
-                       (SELECT coalesce(round(avg(total)), 0) FROM runs) AS avg_total""").query().singleRow();
+                       (SELECT coalesce(round(avg(total)), 0) FROM runs) AS avg_total,
+                       (SELECT strftime('%m-%d %H:%M', max(at), 'localtime') FROM plays) AS last_play""").query().singleRow();
     }
 
     public List<Map<String, Object>> games() {
@@ -124,7 +125,7 @@ public class ScoreStore {
                        (SELECT count(*) FROM likes k WHERE k.game = p.game AND k.rate = -1) AS dislikes,
                        (SELECT round(avg(k.score)) FROM likes k WHERE k.game = p.game AND k.rate = 1) AS liked_score,
                        (SELECT round(avg(k.score)) FROM likes k WHERE k.game = p.game AND k.rate = -1) AS disliked_score
-                FROM plays p GROUP BY p.game ORDER BY loves DESC, plays DESC""").query().listOfRows();
+                FROM plays p GROUP BY p.game ORDER BY loves DESC, plays DESC""").query().listOfRows().stream().filter(ScoreStore::live).toList();
     }
 
     /** 게임과 점수 버전별. 점수 기준을 바꾼 뒤의 효과를 따로 보려고 쓴다 */
@@ -133,12 +134,17 @@ public class ScoreStore {
                 SELECT game, ver, count(*) AS plays, count(DISTINCT player) AS players, round(avg(score)) AS avg_score,
                        round(100.0 * sum(score = 100) / count(*)) AS perfect, round(100.0 * sum(score <= 15) / count(*)) AS low,
                        strftime('%m-%d', min(at), 'localtime') AS since
-                FROM plays GROUP BY game, ver ORDER BY game, ver""").query().listOfRows();
+                FROM plays GROUP BY game, ver ORDER BY game, ver""").query().listOfRows().stream().filter(ScoreStore::live).toList();
     }
 
     /** 나보다 잘한 기록 바로 다음 자리. place는 등수, top은 상위 몇 %(기록이 적으면 null). */
     Rank rank(int n, int better) {
         return new Rank(n, better + 1, n < minSamples ? null : Math.max(1, (int) Math.ceil(100.0 * (better + 1) / n)));
+    }
+
+    /** 지금 게임에 있는 것만. 뺀 게임 기록은 지우지 않고 현황에서만 숨긴다 */
+    private static boolean live(Map<String, Object> row) {
+        return ApiController.GAMES.containsKey((String) row.get("game"));
     }
 
     private int count(String sql, Object... params) {

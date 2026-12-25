@@ -19,7 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ApiController {
 
     /** 게임을 추가하면 여기에도 id를 추가한다. */
-    /** 게임 id → 화면에 보이는 이름. 게임을 추가하면 여기에도 넣는다. 뺀 게임(ladder)은 옛 기록 때문에 남겨 둔다. */
+    /** 게임 id → 화면에 보이는 이름. 게임을 추가하면 여기에도 넣는다. 뺀 게임은 여기서 지우면 현황에서도 사라진다(기록은 남음). */
     static final Map<String, String> GAMES = Map.ofEntries(
             Map.entry("half", "반띵"),
             Map.entry("jelly", "젤리 뭉치기"),
@@ -45,13 +45,10 @@ public class ApiController {
             Map.entry("spin", "돌려 맞추기"),
             Map.entry("size", "작은 순서"),
             Map.entry("gone", "누가 사라졌게"),
-            Map.entry("lamp", "불 끄기"),
             Map.entry("pipe", "물길 잇기"),
             Map.entry("park", "칼주차"),
             Map.entry("mix", "물감 섞기"),
-            Map.entry("shadow", "그림자 주인"),
             Map.entry("dodge", "우주 산책"),
-            Map.entry("ladder", "사다리 타기"),
             Map.entry("cups", "야바위"),
             Map.entry("heavy", "누가 무겁게"),
             Map.entry("stars", "별자리 잇기"),
