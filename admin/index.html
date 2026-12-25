@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#2a1220">
+<title>현황</title><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="게임 현황">
+<style>body{margin:0;font:15px/1.5 system-ui,-apple-system,sans-serif;color-scheme:light dark}
+#bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:Canvas;border-bottom:1px solid #8884}
+#bar button{font:inherit;border:0;border-radius:99px;padding:9px 16px;background:#8882;color:inherit}#bar button.on{background:#2a1220;color:#ffd23f}#bar span{flex:1}
+#out{padding:0 12px 40px}#out>*{max-width:900px}#key{max-width:360px;margin:60px auto;padding:0 16px;text-align:center}
+#key input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border-radius:12px;border:1px solid #8886;margin:12px 0}
+#key button{width:100%;font:inherit;font-size:17px;padding:12px;border:0;border-radius:12px;background:#2a1220;color:#ffd23f}#msg{color:#e8354f}</style></head><body>
+<div id="bar" hidden><button data-t="" class="on">한입 게임</button><button data-t="jelly">젤리 뭉치기</button><span></span><button id="re" aria-label="새로고침">↻</button></div>
+<div id="key" hidden><h2>게임 현황</h2><p>통계 열쇠를 한 번만 넣으면 이 폰에 저장돼요.</p><input id="k" type="password" autocomplete="off" placeholder="열쇠"><button id="go">보기</button><p id="msg"></p></div>
+<div id="out"></div>
+<script>
+// 현황 화면은 맥미니가 만들고, 이 페이지는 그걸 열쇠와 함께 불러와 보여주기만 함. 열쇠는 이 폰에만 저장
+const API='https://macmini.taildd26e9.ts.net/api',$=i=>document.getElementById(i);let tab='',key='';
+try{key=localStorage.getItem('bite:adminkey')||''}catch{}
+async function load(){$('out').innerHTML='<p>불러오는 중…</p>';try{const r=await fetch(API+'/admin?key='+encodeURIComponent(key)+(tab?'&tab='+tab:''),{cache:'no-store'});
+ if(r.status===404){try{localStorage.removeItem('bite:adminkey')}catch{};ask('열쇠가 맞지 않아요');return}if(!r.ok)throw 0;
+ const d=new DOMParser().parseFromString(await r.text(),'text/html');d.querySelector('nav')?.remove();$('out').replaceChildren(...[...d.head.querySelectorAll('style'),...d.body.childNodes]);
+ $('bar').hidden=false;$('key').hidden=true;document.querySelectorAll('#bar [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+ catch{$('out').innerHTML='<p>맥미니 서버에 연결하지 못했어요. 맥미니가 켜져 있는지 확인해 주세요.</p>'}}
+function ask(m){$('bar').hidden=true;$('out').innerHTML='';$('key').hidden=false;$('msg').textContent=m||''}
+$('go').onclick=()=>{key=$('k').value.trim();if(!key)return;try{localStorage.setItem('bite:adminkey',key)}catch{};load()};
+$('k').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+document.querySelectorAll('#bar [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;load();scrollTo(0,0)});$('re').onclick=load;
+key?load():ask();
+</script></body></html>
