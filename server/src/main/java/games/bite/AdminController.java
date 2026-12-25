@@ -66,6 +66,19 @@ public class AdminController {
                     "pick".equals(p.get("mode")) ? "골라서" : "열 판"));
         }
         String trend = chart(daily, "players", "한 사람");
+        Map<String, Object> f = store.funnel();
+        int started = (int) f.get("started"), finished = (int) f.get("finished");
+        int[] stop = (int[]) f.get("stoppedAfter");
+        StringBuilder funnel = new StringBuilder();
+        int left = started;
+        for (int i = 0; i < 10; i++) {
+            funnel.append("<tr><td>%d번째 게임<td style=\"width:55%%\"><span class=bar style=\"width:%d%%\"></span> %d번<td>%d번 그만둠"
+                    .formatted(i + 1, started == 0 ? 0 : 100 * left / started, left, stop[i]));
+            left -= stop[i];
+        }
+        String funnelHtml = "<p>열 판 도전 %d번 중 %d번 완주 (%d%%) · 골라서 한 판 %s · 열 판으로 한 판 %s</p><table>%s</table>"
+                .formatted(started, finished, started == 0 ? 0 : 100 * finished / started, f.get("pickPlays"),
+                        f.get("runPlays"), funnel);
         return STYLE + """
                 <title>한입 게임 현황</title>%s
                 <h1>한입 게임 현황</h1>
@@ -74,12 +87,13 @@ public class AdminController {
                 <table><tr><th>게임<th>👍<th>👍 때 평균<th>👎<th>👎 때 평균<th>전체 평균<th>플레이<th>사람<th>100점 비율%s</table>
                 <h2>최근 평가</h2>
                 <table><tr><th>언제<th>게임<th>점수<th>변주<th>평가%s</table>
+                <h2>열 판 완주</h2><p>한 사람이 5분 안에 이어서 한 판들을 한 번의 도전으로 묶어 셌어요.</p>%s
                 <h2>사람 추이</h2>%s
                 <details open><summary>날짜별</summary><table><tr><th>날짜<th>한 사람<th>처음 온 사람<th>플레이<th>완주%s</table></details>
                 <h2>최근 플레이 50개</h2>
                 <table><tr><th>언제<th>누구<th>게임<th>점수<th>방식%s</table>"""
                 .formatted(tabs(false), s.get("players"), s.get("plays"), s.get("runs"), whole(s.get("avg_total")),
-                        s.get("shares"), s.get("last_play"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes, trend, days, recent);
+                        s.get("shares"), s.get("last_play"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes, funnelHtml, trend, days, recent);
     }
 
     private String jellyPage() {

@@ -56,6 +56,7 @@ public class StatsController {
         bite.put("games", store.games());
         bite.put("byVersion", store.gamesByVersion());
         bite.put("daily", store.daily());
+        bite.put("funnel", store.funnel());
         bite.put("recentPlays", store.recentPlays());
         bite.put("recentLikes", store.recentLikes());
         Map<String, Object> j = new LinkedHashMap<>();

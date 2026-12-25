@@ -158,6 +158,60 @@ public class ScoreStore {
                 FROM plays ORDER BY id DESC LIMIT 50""").query().listOfRows();
     }
 
+    /**
+     * '열 판' 도전을 기록에서 다시 묶는다. 시작은 따로 남기지 않아서, 한 사람이 5분 안에 이어서 한 '열 판' 게임들을
+     * 한 번의 도전으로 본다. 완주(runs)가 그 사이에 찍혔으면 끝까지 한 것.
+     * stopped[i]는 i+1번째 게임까지 하고 그만둔 도전 수.
+     */
+    public Map<String, Object> funnel() {
+        List<Map<String, Object>> rows = jdbc.sql("""
+                SELECT player, CAST(strftime('%s', at) AS INTEGER) AS t FROM plays WHERE mode = 'run' ORDER BY player, at""")
+                .query().listOfRows();
+        Map<String, List<Long>> done = new java.util.HashMap<>();
+        for (Map<String, Object> r : jdbc.sql("SELECT player, CAST(strftime('%s', at) AS INTEGER) AS t FROM runs")
+                .query().listOfRows()) {
+            done.computeIfAbsent((String) r.get("player"), k -> new java.util.ArrayList<>()).add(((Number) r.get("t")).longValue());
+        }
+        int[] stopped = new int[10];
+        int started = 0, finished = 0;
+        String who = null;
+        long first = 0, last = 0;
+        int n = 0;
+        for (int i = 0; i <= rows.size(); i++) {
+            Map<String, Object> r = i < rows.size() ? rows.get(i) : null;
+            String p = r == null ? null : (String) r.get("player");
+            long t = r == null ? 0 : ((Number) r.get("t")).longValue();
+            boolean cut = r == null || !p.equals(who) || t - last > 300 || n == 10;
+            if (cut && n > 0) {
+                started++;
+                long a = first, b = last;
+                boolean ok = n == 10 && done.getOrDefault(who, List.of()).stream().anyMatch(x -> x >= a && x <= b + 120);
+                if (ok) {
+                    finished++;
+                } else {
+                    stopped[Math.min(n, 10) - 1]++;
+                }
+                n = 0;
+            }
+            if (r == null) {
+                break;
+            }
+            if (n == 0) {
+                first = t;
+            }
+            who = p;
+            last = t;
+            n++;
+        }
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("started", started);
+        m.put("finished", finished);
+        m.put("stoppedAfter", stopped);
+        m.put("pickPlays", count("SELECT count(*) FROM plays WHERE mode = 'pick'"));
+        m.put("runPlays", count("SELECT count(*) FROM plays WHERE mode = 'run'"));
+        return m;
+    }
+
     /** 지금 게임에 있는 것만. 뺀 게임 기록은 지우지 않고 현황에서만 숨긴다 */
     private static boolean live(Map<String, Object> row) {
         return ApiController.GAMES.containsKey((String) row.get("game"));
