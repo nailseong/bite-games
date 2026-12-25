@@ -142,6 +142,22 @@ public class ScoreStore {
         return new Rank(n, better + 1, n < minSamples ? null : Math.max(1, (int) Math.ceil(100.0 * (better + 1) / n)));
     }
 
+    /** 날짜별: 플레이, 그날 한 사람, 그날 처음 온 사람, 완주 */
+    public List<Map<String, Object>> daily() {
+        return jdbc.sql("""
+                WITH f AS (SELECT player, date(min(at), 'localtime') AS d FROM plays GROUP BY player)
+                SELECT date(p.at, 'localtime') AS day, count(*) AS plays, count(DISTINCT p.player) AS players,
+                       (SELECT count(*) FROM f WHERE f.d = date(p.at, 'localtime')) AS new,
+                       (SELECT count(*) FROM runs r WHERE date(r.at, 'localtime') = date(p.at, 'localtime')) AS runs
+                FROM plays p GROUP BY day ORDER BY day""").query().listOfRows();
+    }
+
+    public List<Map<String, Object>> recentPlays() {
+        return jdbc.sql("""
+                SELECT strftime('%m-%d %H:%M', at, 'localtime') AS at, substr(player, 1, 6) AS who, game, score, mode
+                FROM plays ORDER BY id DESC LIMIT 50""").query().listOfRows();
+    }
+
     /** 지금 게임에 있는 것만. 뺀 게임 기록은 지우지 않고 현황에서만 숨긴다 */
     private static boolean live(Map<String, Object> row) {
         return ApiController.GAMES.containsKey((String) row.get("game"));

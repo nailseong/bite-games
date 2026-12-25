@@ -148,7 +148,8 @@ class BiteApplicationTests {
                 .contains("<td>" + a.substring(0, 6) + "<td>13단계<td>1일<td>13판")
                 .contains("<td>" + b.substring(0, 6) + "<td>2단계")
                 .contains("<td>11~20단계").contains("<td>2026-12-22<td>6수<td>1명<td>1명<td>40초")
-                .contains("<tr><td>2<td>3수<td>2명<td>1명<td>50%");
+                .contains("<tr><td>2<td>3수<td>2명<td>1명<td>50%").contains("사람 추이").contains("<svg")
+                .contains("<td>" + b.substring(0, 6) + "<td>2단계<td>시작");
         assertThat(get("/admin").body()).contains("href=\"/admin?tab=jelly\"");
     }
 
@@ -175,7 +176,8 @@ class BiteApplicationTests {
         assertThat(admin.statusCode()).isEqualTo(200);
         assertThat(admin.body()).contains("완주 1판").contains("평균 총점 640점").contains("공유 1번")
                 .contains("완주한 1명 중 1명이 누름 (모두 2번)")
-                .contains("<td>짝꿍 찾기<td>").doesNotContain("<td>pair<td>");
+                .contains("<td>짝꿍 찾기<td>").doesNotContain("<td>pair<td>").contains("사람 추이")
+                .contains("<td>짝꿍 찾기<td>80점<td>열 판");
         assertThat(get("/admin", "X-Forwarded-For", "7.7.7.7").statusCode()).isEqualTo(404);
         assertThat(get("/api/health", "X-Forwarded-For", "7.7.7.7").body()).contains("true");
     }

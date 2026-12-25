@@ -36,6 +36,8 @@ public class StatsController {
         bite.put("summary", store.summary());
         bite.put("games", store.games());
         bite.put("byVersion", store.gamesByVersion());
+        bite.put("daily", store.daily());
+        bite.put("recentPlays", store.recentPlays());
         bite.put("recentLikes", store.recentLikes());
         Map<String, Object> j = new LinkedHashMap<>();
         j.put("summary", jelly.summary());
@@ -43,6 +45,8 @@ public class StatsController {
         j.put("spread", jelly.spread());
         j.put("stages", jelly.stages());
         j.put("days", jelly.days());
+        j.put("daily", jelly.daily());
+        j.put("recent", jelly.recent());
         return Map.of("bite", bite, "jelly", j);
     }
 }

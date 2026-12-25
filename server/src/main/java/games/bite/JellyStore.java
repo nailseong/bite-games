@@ -76,6 +76,23 @@ public class JellyStore {
                 FROM jelly WHERE mode = 'run' GROUP BY stage ORDER BY stage""").query().listOfRows();
     }
 
+    /** 날짜별: 한 사람, 처음 온 사람, 깬 판 */
+    public List<Map<String, Object>> daily() {
+        return jdbc.sql("""
+                WITH f AS (SELECT player, date(min(at), 'localtime') AS d FROM jelly GROUP BY player)
+                SELECT date(j.at, 'localtime') AS day, count(DISTINCT j.player) AS players,
+                       (SELECT count(*) FROM f WHERE f.d = date(j.at, 'localtime')) AS new,
+                       sum(j.kind = 'clear') AS clears, sum(j.kind = 'start') AS starts
+                FROM jelly j GROUP BY day ORDER BY day""").query().listOfRows();
+    }
+
+    public List<Map<String, Object>> recent() {
+        return jdbc.sql("""
+                SELECT strftime('%m-%d %H:%M', at, 'localtime') AS at, substr(player, 1, 6) AS who, mode, stage, day,
+                       kind, par, hints, retries, undos, secs
+                FROM jelly ORDER BY id DESC LIMIT 50""").query().listOfRows();
+    }
+
     /** 일일 도전 날짜별 */
     public List<Map<String, Object>> days() {
         return jdbc.sql("""

@@ -52,6 +52,20 @@ public class AdminController {
             likes.append("<tr><td>%s<td>%s<td>%s<td>%s<td>%s".formatted(l.get("at"), name(l), points(l.get("score")),
                     l.get("twist"), whole(l.get("rate")) > 0 ? "👍" : "👎"));
         }
+        StringBuilder days = new StringBuilder();
+        List<Map<String, Object>> daily = store.daily();
+        for (int i = daily.size() - 1; i >= 0; i--) {
+            Map<String, Object> d = daily.get(i);
+            days.append("<tr><td>%s<td>%s명<td>%s명<td>%s판<td>%s판".formatted(d.get("day"), d.get("players"), d.get("new"),
+                    d.get("plays"), d.get("runs")));
+        }
+        StringBuilder recent = new StringBuilder();
+        for (Map<String, Object> p : store.recentPlays()) {
+            recent.append("<tr><td>%s<td>%s<td>%s<td>%s점<td>%s".formatted(p.get("at"), p.get("who"),
+                    ApiController.GAMES.getOrDefault((String) p.get("game"), "뺀 게임"), p.get("score"),
+                    "pick".equals(p.get("mode")) ? "골라서" : "열 판"));
+        }
+        String trend = chart(daily, "players", "한 사람");
         return STYLE + """
                 <title>한입 게임 현황</title>%s
                 <h1>한입 게임 현황</h1>
@@ -59,9 +73,13 @@ public class AdminController {
                 <p>후원 버튼: 완주한 %s명 중 %s명이 누름 (모두 %s번)</p>
                 <table><tr><th>게임<th>👍<th>👍 때 평균<th>👎<th>👎 때 평균<th>전체 평균<th>플레이<th>사람<th>100점 비율%s</table>
                 <h2>최근 평가</h2>
-                <table><tr><th>언제<th>게임<th>점수<th>변주<th>평가%s</table>"""
+                <table><tr><th>언제<th>게임<th>점수<th>변주<th>평가%s</table>
+                <h2>사람 추이</h2>%s
+                <details open><summary>날짜별</summary><table><tr><th>날짜<th>한 사람<th>처음 온 사람<th>플레이<th>완주%s</table></details>
+                <h2>최근 플레이 50개</h2>
+                <table><tr><th>언제<th>누구<th>게임<th>점수<th>방식%s</table>"""
                 .formatted(tabs(false), s.get("players"), s.get("plays"), s.get("runs"), whole(s.get("avg_total")),
-                        s.get("shares"), s.get("last_play"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes);
+                        s.get("shares"), s.get("last_play"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes, trend, days, recent);
     }
 
     private String jellyPage() {
@@ -93,6 +111,22 @@ public class AdminController {
                     d.get("started"), d.get("cleared"), secs(d.get("secs")), num(d.get("hints")),
                     num(d.get("retries"))));
         }
+        List<Map<String, Object>> jd = jelly.daily();
+        StringBuilder jdays = new StringBuilder();
+        for (int i = jd.size() - 1; i >= 0; i--) {
+            Map<String, Object> d = jd.get(i);
+            jdays.append("<tr><td>%s<td>%s명<td>%s명<td>%s판<td>%s판".formatted(d.get("day"), d.get("players"), d.get("new"),
+                    d.get("starts"), d.get("clears")));
+        }
+        StringBuilder jrecent = new StringBuilder();
+        for (Map<String, Object> e : jelly.recent()) {
+            boolean day = "day".equals(e.get("mode")), clear = "clear".equals(e.get("kind"));
+            jrecent.append("<tr><td>%s<td>%s<td>%s<td>%s<td>%s<td>%s".formatted(e.get("at"), e.get("who"),
+                    day ? e.get("day") + " 일일" : e.get("stage") + "단계", clear ? "깸" : "시작",
+                    clear ? secs(e.get("secs")) : "", clear ? "힌트 %s · 다시 %s · 되돌리기 %s".formatted(e.get("hints"),
+                            e.get("retries"), e.get("undos")) : ""));
+        }
+        String jtrend = chart(jd, "players", "한 사람");
         String head = "<tr><th>단계<th>최소<th>시작<th>깸<th>깬 비율<th>걸린 시간<th>힌트<th>다시<th>되돌리기";
         return STYLE + """
                 <title>젤리 뭉치기 현황</title>%s
@@ -105,11 +139,15 @@ public class AdminController {
                 <table>%s%s</table>
                 <details><summary>모든 단계 보기</summary><table>%s%s</table></details>
                 <h2>일일 도전</h2>
-                <table><tr><th>날짜<th>최소<th>시작<th>깸<th>걸린 시간<th>힌트<th>다시%s</table>"""
+                <table><tr><th>날짜<th>최소<th>시작<th>깸<th>걸린 시간<th>힌트<th>다시%s</table>
+                <h2>사람 추이</h2>%s
+                <details open><summary>날짜별</summary><table><tr><th>날짜<th>한 사람<th>처음 온 사람<th>시작<th>깸%s</table></details>
+                <h2>최근 기록 50개</h2>
+                <table><tr><th>언제<th>누구<th>판<th>무엇<th>걸린 시간<th>도움%s</table>"""
                 .formatted(tabs(true), s.get("players"), s.get("today"), num(s.get("run_clears")),
                         num(s.get("day_clears")), secs(s.get("avg_secs")),
                         s.get("top_stage") == null ? "–" : s.get("top_stage") + "단계",
-                        spread, players, head, hard, head, all, days);
+                        spread, players, head, hard, head, all, days, jtrend, jdays, jrecent);
     }
 
     /** 높을수록 어려운 단계: 못 깬 비율과 힌트, 다시 하기 */
@@ -139,6 +177,44 @@ public class AdminController {
 
     private static double dbl(Object v) {
         return v instanceof Number n ? n.doubleValue() : 0;
+    }
+
+    /** 누적 사람 수(선)와 날짜별 값(막대). 날짜가 비면 빈 문자열 */
+    static String chart(List<Map<String, Object>> rows, String barKey, String barName) {
+        if (rows.isEmpty()) {
+            return "<p>아직 기록이 없어요.</p>";
+        }
+        int n = rows.size(), w = 860, h = 200, top = 16, bottom = 28;
+        long[] cum = new long[n];
+        long[] bar = new long[n];
+        long total = 0;
+        for (int i = 0; i < n; i++) {
+            total += whole(rows.get(i).get("new"));
+            cum[i] = total;
+            bar[i] = whole(rows.get(i).get(barKey));
+        }
+        long maxBar = Math.max(1, java.util.Arrays.stream(bar).max().orElse(1));
+        double step = (double) w / n, ih = h - top - bottom;
+        StringBuilder svg = new StringBuilder("<svg viewBox=\"0 0 %d %d\" style=\"width:100%%;height:auto\" role=\"img\">".formatted(w, h));
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            double bh = ih * bar[i] / maxBar, x = i * step;
+            svg.append("<rect x=\"%.1f\" y=\"%.1f\" width=\"%.1f\" height=\"%.1f\" rx=\"3\" fill=\"#ffc83a\"><title>%s %s %d</title></rect>"
+                    .formatted(x + step * .15, top + ih - bh, step * .7, bh, rows.get(i).get("day"), barName, bar[i]));
+            double y = top + ih - ih * cum[i] / Math.max(1, total);
+            line.append(i == 0 ? "M" : "L").append("%.1f %.1f ".formatted(x + step / 2, y));
+            svg.append("<circle cx=\"%.1f\" cy=\"%.1f\" r=\"4\" fill=\"#e8354f\"><title>%s 누적 %d명</title></circle>"
+                    .formatted(x + step / 2, y, rows.get(i).get("day"), cum[i]));
+            if (n <= 16 || i % Math.ceil(n / 16.0) == 0) {
+                svg.append("<text x=\"%.1f\" y=\"%d\" font-size=\"12\" text-anchor=\"middle\" fill=\"currentColor\">%s</text>"
+                        .formatted(x + step / 2, h - 8, String.valueOf(rows.get(i).get("day")).substring(5)));
+            }
+        }
+        svg.append("<path d=\"").append(line).append("\" fill=\"none\" stroke=\"#e8354f\" stroke-width=\"3\"/>");
+        svg.append("<text x=\"4\" y=\"12\" font-size=\"12\" fill=\"#e8354f\">누적 %d명</text>".formatted(total));
+        svg.append("<text x=\"%d\" y=\"12\" font-size=\"12\" text-anchor=\"end\" fill=\"currentColor\">막대: 날짜별 %s (최대 %d)</text></svg>"
+                .formatted(w - 4, barName, maxBar));
+        return svg.toString();
     }
 
     private static String name(Map<String, Object> row) {
