@@ -165,6 +165,29 @@ class BiteApplicationTests {
     }
 
     @Test
+    void 도전을_시작부터_끝까지_따라간다() throws Exception {
+        String me = UUID.randomUUID().toString(), run = UUID.randomUUID().toString(), quit = UUID.randomUUID().toString();
+        String pick = UUID.randomUUID().toString();
+        String ses = "{\"player\":\"%s\",\"rid\":\"%s\",\"mode\":\"%s\",\"game\":\"%s\"}";
+        String pl = "{\"player\":\"%s\",\"ver\":2,\"game\":\"%s\",\"score\":50,\"mode\":\"%s\",\"rid\":\"%s\",\"idx\":%d}";
+        assertThat(post("5.5.5.1", "/api/sessions", ses.formatted(me, run, "run", "")).statusCode()).isEqualTo(204);
+        post("5.5.5.1", "/api/sessions", ses.formatted(me, quit, "run", ""));
+        post("5.5.5.1", "/api/sessions", ses.formatted(me, pick, "pick", "seal"));
+        for (int i = 1; i <= 10; i++) {
+            assertThat(post("5.5.5.1", "/api/plays", pl.formatted(me, "half", "run", run, i)).statusCode()).isEqualTo(200);
+        }
+        post("5.5.5.1", "/api/plays", pl.formatted(me, "half", "run", quit, 1));
+        for (int i = 1; i <= 3; i++) {
+            post("5.5.5.1", "/api/plays", pl.formatted(me, "seal", "pick", pick, i));
+        }
+        assertThat(post("5.5.5.1", "/api/sessions", ses.formatted(me, run, "pick", "")).statusCode()).isEqualTo(400);
+        assertThat(post("5.5.5.1", "/api/plays", pl.formatted(me, "half", "run", run, 11)).statusCode()).isEqualTo(400);
+        String page = get("/admin").body();
+        assertThat(page).contains("열 판 도전 2번 중 1번 완주 (50%)").contains("<tr><td>2번째 게임")
+                .contains("<td>물개 균형<td>1번<td>1명<td>1.0번<td>100%");
+    }
+
+    @Test
     void 완주와_공유가_현황에_보이고_현황은_밖에서_안_열린다() throws Exception {
         String player = UUID.randomUUID().toString();
         assertThat(post("6.6.6.6", "/api/runs", "{\"player\":\"" + player + "\",\"ver\":1,\"total\":640}").body())

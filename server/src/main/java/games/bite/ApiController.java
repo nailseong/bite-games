@@ -71,7 +71,11 @@ public class ApiController {
         this.jelly = jelly;
     }
 
-    public record Play(String player, Integer ver, String game, Integer score, String mode) {}
+    /** rid와 idx는 이 플레이가 속한 도전과 그 안의 순서(1부터). 예전 화면은 보내지 않는다 */
+    public record Play(String player, Integer ver, String game, Integer score, String mode, String rid, Integer idx) {}
+
+    /** 도전 시작. pick이면 고른 게임, run이면 game은 빈 문자열 */
+    public record Session(String player, String rid, String mode, String game) {}
 
     public record Run(String player, Integer ver, Integer total) {}
 
@@ -98,14 +102,23 @@ public class ApiController {
     @GetMapping("/health")
     public Map<String, Object> health() {
         // api는 화면이 쓰는 기능이 늘 때 올린다. 맥미니가 갱신됐는지 밖에서 확인할 때 본다.
-        return Map.of("ok", true, "api", 4);
+        return Map.of("ok", true, "api", 5);
     }
 
     @PostMapping("/plays")
     public ScoreStore.Rank play(@RequestBody Play p) {
         check(player(p.player()) && between(p.ver(), 1, 1000) && game(p.game()) && between(p.score(), 0, 100)
-                && p.mode() != null && MODES.contains(p.mode()));
-        return store.addPlay(p.ver(), p.player(), p.game(), p.score(), p.mode());
+                && p.mode() != null && MODES.contains(p.mode())
+                && (p.rid() == null ? p.idx() == null : player(p.rid()) && between(p.idx(), 1, 10)));
+        return store.addPlay(p.ver(), p.player(), p.game(), p.score(), p.mode(), p.rid(), p.idx());
+    }
+
+    @PostMapping("/sessions")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void session(@RequestBody Session s) {
+        check(player(s.player()) && player(s.rid()) && s.mode() != null && MODES.contains(s.mode()) && s.game() != null
+                && ("pick".equals(s.mode()) ? game(s.game()) : s.game().isEmpty()));
+        store.addSession(s.rid(), s.player(), s.mode(), s.game());
     }
 
     @PostMapping("/runs")

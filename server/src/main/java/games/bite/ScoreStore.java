@@ -44,15 +44,26 @@ public class ScoreStore {
                   id INTEGER PRIMARY KEY, at TEXT NOT NULL, player TEXT NOT NULL, total INTEGER NOT NULL)""")) {
             jdbc.sql(ddl).update();
         }
+        // 한 번의 도전(열 판 또는 골라서 세 판). 시작할 때 남겨서 중간에 그만둔 것도 센다
+        jdbc.sql("""
+                CREATE TABLE IF NOT EXISTS sessions (
+                  rid TEXT PRIMARY KEY, at TEXT NOT NULL, player TEXT NOT NULL, mode TEXT NOT NULL, game TEXT NOT NULL)""")
+                .update();
+        // 플레이가 어느 도전의 몇 번째 게임인지. 예전 기록에는 없다
+        if (count("SELECT count(*) FROM pragma_table_info('plays') WHERE name = 'rid'") == 0) {
+            jdbc.sql("ALTER TABLE plays ADD COLUMN rid TEXT").update();
+            jdbc.sql("ALTER TABLE plays ADD COLUMN idx INTEGER").update();
+        }
+        jdbc.sql("CREATE INDEX IF NOT EXISTS plays_rid ON plays (rid)").update();
         // 싫어요가 생기기 전에 만든 표에는 rate가 없다
         if (count("SELECT count(*) FROM pragma_table_info('likes') WHERE name = 'rate'") == 0) {
             jdbc.sql("ALTER TABLE likes ADD COLUMN rate INTEGER NOT NULL DEFAULT 1").update();
         }
     }
 
-    public Rank addPlay(int ver, String player, String game, int score, String mode) {
-        jdbc.sql("INSERT INTO plays (at, ver, player, game, score, mode) VALUES (?, ?, ?, ?, ?, ?)")
-                .params(now(), ver, player, game, score, mode).update();
+    public Rank addPlay(int ver, String player, String game, int score, String mode, String rid, Integer idx) {
+        jdbc.sql("INSERT INTO plays (at, ver, player, game, score, mode, rid, idx) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+                .params(now(), ver, player, game, score, mode, rid, idx).update();
         int n = count("SELECT count(*) FROM plays WHERE ver = ? AND game = ?", ver, game);
         int better = count("SELECT count(*) FROM plays WHERE ver = ? AND game = ? AND score > ?", ver, game, score);
         return rank(n, better);
@@ -165,7 +176,7 @@ public class ScoreStore {
      */
     public Map<String, Object> funnel() {
         List<Map<String, Object>> rows = jdbc.sql("""
-                SELECT player, CAST(strftime('%s', at) AS INTEGER) AS t FROM plays WHERE mode = 'run' ORDER BY player, at""")
+                SELECT player, CAST(strftime('%s', at) AS INTEGER) AS t FROM plays WHERE mode = 'run' AND rid IS NULL ORDER BY player, at""")
                 .query().listOfRows();
         Map<String, List<Long>> done = new java.util.HashMap<>();
         for (Map<String, Object> r : jdbc.sql("SELECT player, CAST(strftime('%s', at) AS INTEGER) AS t FROM runs")
@@ -210,6 +221,54 @@ public class ScoreStore {
         m.put("pickPlays", count("SELECT count(*) FROM plays WHERE mode = 'pick'"));
         m.put("runPlays", count("SELECT count(*) FROM plays WHERE mode = 'run'"));
         return m;
+    }
+
+    public void addSession(String rid, String player, String mode, String game) {
+        jdbc.sql("INSERT INTO sessions (rid, at, player, mode, game) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING")
+                .params(rid, now(), player, mode, game).update();
+    }
+
+    /**
+     * 시작을 기록한 열 판 도전. done[i]는 i개 게임을 마치고 그만둔 수(0은 첫 게임 도중), done[10]은 완주.
+     * 게임 이름별로 그 게임에서 그만둔 수도 센다(마치지 못한 바로 다음 게임).
+     */
+    public Map<String, Object> runFunnel() {
+        int[] done = new int[11];
+        for (Map<String, Object> r : jdbc.sql("""
+                SELECT coalesce((SELECT max(idx) FROM plays p WHERE p.rid = s.rid), 0) AS n
+                FROM sessions s WHERE s.mode = 'run'""").query().listOfRows()) {
+            done[(int) Math.min(10, whole(r.get("n")))]++;
+        }
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("done", done);
+        m.put("days", jdbc.sql("""
+                SELECT date(s.at, 'localtime') AS day, count(*) AS started,
+                       sum((SELECT max(idx) FROM plays p WHERE p.rid = s.rid) = 10) AS finished
+                FROM sessions s WHERE s.mode = 'run' GROUP BY day ORDER BY day DESC LIMIT 14""").query().listOfRows());
+        return m;
+    }
+
+    /** 골라서 한 게임별: 몇 번 골랐나, 몇 명이, 세 판을 다 했나, 한 사람이 몇 번 골랐나 */
+    public List<Map<String, Object>> picks() {
+        return jdbc.sql("""
+                SELECT s.game AS game, count(*) AS sessions, count(DISTINCT s.player) AS players,
+                       sum((SELECT count(*) FROM plays p WHERE p.rid = s.rid) >= 3) AS full,
+                       (SELECT count(*) FROM plays p WHERE p.mode = 'pick' AND p.game = s.game) AS plays,
+                       (SELECT round(avg(score)) FROM plays p WHERE p.mode = 'pick' AND p.game = s.game) AS avg_score
+                FROM sessions s WHERE s.mode = 'pick' GROUP BY s.game ORDER BY sessions DESC, players DESC""")
+                .query().listOfRows().stream().filter(ScoreStore::live).toList();
+    }
+
+    /** 세션 기록 전에 골라서 한 판들. 게임별 판수와 사람 수 */
+    public List<Map<String, Object>> oldPicks() {
+        return jdbc.sql("""
+                SELECT game, count(*) AS plays, count(DISTINCT player) AS players FROM plays
+                WHERE mode = 'pick' AND rid IS NULL GROUP BY game ORDER BY plays DESC""").query().listOfRows()
+                .stream().filter(ScoreStore::live).toList();
+    }
+
+    private static long whole(Object v) {
+        return v instanceof Number n ? n.longValue() : 0;
     }
 
     /** 지금 게임에 있는 것만. 뺀 게임 기록은 지우지 않고 현황에서만 숨긴다 */

@@ -9,6 +9,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /** 현황을 JSON으로. 밖에서도 열리지만 열쇠가 맞을 때만 답하고, 틀리면 없는 주소처럼 군다. */
 @RestController
+@CrossOrigin(origins = "${bite.origin}", maxAge = 86400)
 public class StatsController {
 
     private final ScoreStore store;
@@ -57,6 +59,9 @@ public class StatsController {
         bite.put("byVersion", store.gamesByVersion());
         bite.put("daily", store.daily());
         bite.put("funnel", store.funnel());
+        bite.put("runFunnel", store.runFunnel());
+        bite.put("picks", store.picks());
+        bite.put("oldPicks", store.oldPicks());
         bite.put("recentPlays", store.recentPlays());
         bite.put("recentLikes", store.recentLikes());
         Map<String, Object> j = new LinkedHashMap<>();

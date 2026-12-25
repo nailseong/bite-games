@@ -14,7 +14,8 @@ public class AdminController {
     private static final String STYLE = """
             <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
             <style>body{font:16px/1.5 system-ui;max-width:900px;margin:32px auto;padding:0 16px;color-scheme:light dark}
-            table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #8884}
+            table{width:100%;border-collapse:collapse}.wrap{overflow-x:auto}
+            @media(max-width:600px){body{font-size:14px;margin:16px auto}th,td{padding:5px 4px}h1{font-size:24px}}th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #8884}
             th:first-child,td:first-child{text-align:left}nav{display:flex;gap:8px;margin-bottom:16px}
             nav a{padding:8px 16px;border-radius:99px;text-decoration:none;color:inherit;background:#8882}nav a.on{background:#2a1220;color:#ffd23f}
             .bar{display:inline-block;height:12px;border-radius:6px;background:#ff5c8a;vertical-align:middle}
@@ -35,6 +36,7 @@ public class AdminController {
     }
 
     @GetMapping(value = "/admin", produces = MediaType.TEXT_HTML_VALUE + ";charset=UTF-8")
+    @SuppressWarnings("unchecked")
     public String admin(@RequestParam(defaultValue = "") String tab) {
         if (tab.equals("jelly")) {
             return jellyPage();
@@ -76,6 +78,37 @@ public class AdminController {
                     .formatted(i + 1, started == 0 ? 0 : 100 * left / started, left, stop[i]));
             left -= stop[i];
         }
+        Map<String, Object> rf = store.runFunnel();
+        int[] dn = (int[]) rf.get("done");
+        int rs = java.util.Arrays.stream(dn).sum();
+        StringBuilder exact = new StringBuilder();
+        int alive = rs;
+        for (int i = 0; i < 10; i++) {
+            exact.append("<tr><td>%d번째 게임<td style=\"width:55%%\"><span class=bar style=\"width:%d%%\"></span> %d번 시작<td>%d번 그만둠"
+                    .formatted(i + 1, rs == 0 ? 0 : 100 * alive / rs, alive, dn[i]));
+            alive -= dn[i];
+        }
+        StringBuilder rdays = new StringBuilder();
+        for (Map<String, Object> d : (List<Map<String, Object>>) rf.get("days")) {
+            long st = whole(d.get("started")), fi = whole(d.get("finished"));
+            rdays.append("<tr><td>%s<td>%d번<td>%d번<td>%d%%".formatted(d.get("day"), st, fi, st == 0 ? 0 : 100 * fi / st));
+        }
+        String exactHtml = rs == 0 ? "<p>새 기록 방식으로 쌓인 도전이 아직 없어요.</p>"
+                : "<p>열 판 도전 %d번 중 %d번 완주 (%d%%)</p><div class=wrap><table>%s</table></div><div class=wrap><table><tr><th>날짜<th>시작<th>완주<th>완주율%s</table></div>"
+                        .formatted(rs, dn[10], 100 * dn[10] / rs, exact, rdays);
+        StringBuilder picks = new StringBuilder();
+        for (Map<String, Object> pk : store.picks()) {
+            long ss = whole(pk.get("sessions")), pl = whole(pk.get("players"));
+            picks.append("<tr><td>%s<td>%d번<td>%d명<td>%.1f번<td>%d%%<td>%s".formatted(name(pk), ss, pl,
+                    pl == 0 ? 0.0 : (double) ss / pl, ss == 0 ? 0 : 100 * whole(pk.get("full")) / ss, points(pk.get("avg_score"))));
+        }
+        StringBuilder oldPicks = new StringBuilder();
+        for (Map<String, Object> pk : store.oldPicks()) {
+            oldPicks.append("<tr><td>%s<td>%s판<td>%s명".formatted(name(pk), pk.get("plays"), pk.get("players")));
+        }
+        String picksHtml = (picks.isEmpty() ? "<p>새 기록 방식으로 쌓인 기록이 아직 없어요.</p>"
+                : "<div class=wrap><table><tr><th>게임<th>고른 횟수<th>사람<th>1인당<th>세 판 다 함<th>평균%s</table></div>".formatted(picks))
+                + "<details><summary>예전 기록 (시작을 안 남기던 때)</summary><table><tr><th>게임<th>판<th>사람%s</table></details>".formatted(oldPicks);
         String funnelHtml = "<p>열 판 도전 %d번 중 %d번 완주 (%d%%) · 골라서 한 판 %s · 열 판으로 한 판 %s</p><table>%s</table>"
                 .formatted(started, finished, started == 0 ? 0 : 100 * finished / started, f.get("pickPlays"),
                         f.get("runPlays"), funnel);
@@ -84,16 +117,18 @@ public class AdminController {
                 <h1>한입 게임 현황</h1>
                 <p>사람 %s명 · 게임 %s번 · 완주 %s판 · 평균 총점 %s점 · 공유 %s번 · 마지막 플레이 %s</p>
                 <p>후원 버튼: 완주한 %s명 중 %s명이 누름 (모두 %s번)</p>
-                <table><tr><th>게임<th>👍<th>👍 때 평균<th>👎<th>👎 때 평균<th>전체 평균<th>플레이<th>사람<th>100점 비율%s</table>
+                <div class=wrap><table><tr><th>게임<th>👍<th>👍 때 평균<th>👎<th>👎 때 평균<th>전체 평균<th>플레이<th>사람<th>100점 비율%s</table></div>
                 <h2>최근 평가</h2>
                 <table><tr><th>언제<th>게임<th>점수<th>변주<th>평가%s</table>
-                <h2>열 판 완주</h2><p>한 사람이 5분 안에 이어서 한 판들을 한 번의 도전으로 묶어 셌어요.</p>%s
+                <h2>열 판 완주</h2>%s
+                <details><summary>예전 기록 추정 (시작을 안 남기던 때, 5분 안에 이어서 한 판을 한 도전으로 묶음)</summary>%s</details>
+                <h2>단품 인기 (골라서 하기)</h2>%s
                 <h2>사람 추이</h2>%s
                 <details open><summary>날짜별</summary><table><tr><th>날짜<th>한 사람<th>처음 온 사람<th>플레이<th>완주%s</table></details>
                 <h2>최근 플레이 50개</h2>
                 <table><tr><th>언제<th>누구<th>게임<th>점수<th>방식%s</table>"""
                 .formatted(tabs(false), s.get("players"), s.get("plays"), s.get("runs"), whole(s.get("avg_total")),
-                        s.get("shares"), s.get("last_play"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes, funnelHtml, trend, days, recent);
+                        s.get("shares"), s.get("last_play"), s.get("finishers"), s.get("tippers"), s.get("tips"), rows, likes, exactHtml, funnelHtml, picksHtml, trend, days, recent);
     }
 
     private String jellyPage() {
