@@ -127,6 +127,15 @@ public class ScoreStore {
                 FROM plays p GROUP BY p.game ORDER BY loves DESC, plays DESC""").query().listOfRows();
     }
 
+    /** 게임과 점수 버전별. 점수 기준을 바꾼 뒤의 효과를 따로 보려고 쓴다 */
+    public List<Map<String, Object>> gamesByVersion() {
+        return jdbc.sql("""
+                SELECT game, ver, count(*) AS plays, count(DISTINCT player) AS players, round(avg(score)) AS avg_score,
+                       round(100.0 * sum(score = 100) / count(*)) AS perfect, round(100.0 * sum(score <= 15) / count(*)) AS low,
+                       strftime('%m-%d', min(at), 'localtime') AS since
+                FROM plays GROUP BY game, ver ORDER BY game, ver""").query().listOfRows();
+    }
+
     /** 나보다 잘한 기록 바로 다음 자리. place는 등수, top은 상위 몇 %(기록이 적으면 null). */
     Rank rank(int n, int better) {
         return new Rank(n, better + 1, n < minSamples ? null : Math.max(1, (int) Math.ceil(100.0 * (better + 1) / n)));
