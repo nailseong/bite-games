@@ -159,6 +159,9 @@ class BiteApplicationTests {
                 .contains("\"bite\"").contains("\"stages\"");
         assertThat(get("/api/stats?key=nope", "X-Forwarded-For", "9.9.9.9").statusCode()).isEqualTo(404);
         assertThat(get("/api/stats", "X-Forwarded-For", "9.9.9.9").statusCode()).isEqualTo(404);
+        assertThat(get("/api/admin?key=test&tab=jelly", "X-Forwarded-For", "9.9.9.9").body()).contains("젤리 뭉치기 현황")
+                .contains("/api/admin?key=test");
+        assertThat(get("/api/admin?key=nope", "X-Forwarded-For", "9.9.9.9").statusCode()).isEqualTo(404);
     }
 
     @Test
